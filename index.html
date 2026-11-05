@@ -565,6 +565,15 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .mx-a{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:11px;border-top:1px solid var(--border-light)}
 .mx-a span{width:44px;color:var(--txt-faint);flex-shrink:0}
 .mx-a i{font-style:normal;font-size:9px;padding:1px 5px;border-radius:5px;flex-shrink:0}
+.mx-d{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:5px 2px;border-top:1px solid var(--border-light);font-size:12px}
+.mx-d-w{width:52px;color:var(--txt-faint);font-size:11px;flex-shrink:0}
+.mx-d b{min-width:140px}
+.mx-d-t{flex:1 1 260px;color:var(--txt-dim)}
+.mx-d ins{text-decoration:none;color:var(--green);font-weight:600}
+.mx-d del{color:var(--red);opacity:.8}
+.mx-d i{font-style:normal;font-size:10px;color:var(--red)}
+.mx-d-h{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#9a5a00;margin:8px 0 2px}
+.mx-d-list{max-height:260px;overflow-y:auto}
 .mx-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .mx-foot span{flex:1 1 260px;font-size:11px;color:var(--txt-faint)}
 .ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
@@ -2860,7 +2869,7 @@ function irfuMxParseWorkbook(wb,fileName){
     refs.push(ref);
   }
   const busy=Object.keys(perWeek).filter(k=>perWeek[k]>=5).sort();
-  return{sheet:pick,startYear,refs,lastWeek,filledTo:busy.length?irfuAddDays(busy[busy.length-1],1):lastWeek};
+  return{sheet:pick,startYear,refs,lastWeek,covered:Object.keys(perWeek).filter(k=>perWeek[k]>=5).sort(),filledTo:busy.length?irfuAddDays(busy[busy.length-1],1):lastWeek};
 }
 // "MacNeice J" / "Lyons E" / "Bennett" → board name
 function irfuMxMatchName(label,boardNames){
@@ -2929,6 +2938,14 @@ function irfuMxShowReview(){
   const nAppts=matched.reduce((s,r)=>s+r.appts.length,0);
   const nWk=matched.reduce((s,r)=>s+new Set(r.unavail.map(u=>irfuWeekKey(u.d))).size,0);
   const nClubs=matched.filter(r=>r.club&&!irfuBio(r.match).club).length;
+  const cov=res.covered||[],kept=irfuMxKeptWeeks(IRFU_MATRIX,cov);
+  const newByName={};matched.forEach(r=>{const c=newByName[r.match]=newByName[r.match]||{appts:[],unavail:[]};c.appts.push(...r.appts);c.unavail.push(...r.unavail);});
+  const diff=irfuMxDiff(IRFU_MATRIX,newByName,cov);
+  const today=irfuToday(),dPast=diff.filter(d=>d.w<today),dNext=diff.filter(d=>d.w>=today);
+  const nAdd=diff.filter(d=>d.kind==='add').length,nChg=diff.filter(d=>d.kind==='chg').length,nRem=diff.filter(d=>d.kind==='rem').length;
+  const diffRow=d=>`<div class="mx-d mx-d-${d.kind}"><span class="mx-d-w">${irfuFmtDate(d.w,{day:'numeric',month:'short'})}</span><b>${irfuEsc(d.n)}</b>
+    <span class="mx-d-t">${d.kind==='add'?`<ins>${irfuEsc(d.after)}</ins>`:d.kind==='rem'?`<del>${irfuEsc(d.before)}</del> <i>removed</i>`:`<del>${irfuEsc(d.before)}</del> → <ins>${irfuEsc(d.after)}</ins>`}</span></div>`;
+  const fmtW=w=>irfuFmtDate(w,{day:'numeric',month:'short'});
   const opts=`<option value="__skip">Skip</option><option value="__new">Add as new referee…</option>`+board.map(n=>`<option value="${irfuEsc(n)}">${irfuEsc(n)}</option>`).join('');
   const ex=document.getElementById('irfu-mx');if(ex)ex.remove();
   const ov=document.createElement('div');ov.id='irfu-mx';ov.className='irp-overlay';
@@ -2950,6 +2967,13 @@ function irfuMxShowReview(){
           <input class="irp-in mx-new" style="display:none;max-width:200px" placeholder="Full name, e.g. John ${irfuEsc(r.label.split(' ')[0])}">
         </div>`).join('')}
       </div>`:''}
+      ${IRFU_MATRIX?`<div class="irp-card" style="margin-bottom:14px">
+        <div class="irp-card-hdr">🔄 Changes since the last upload <span class="irp-count">${diff.length}</span><span class="sp"></span>
+          <span style="text-transform:none;letter-spacing:0;font-weight:500">${nAdd} new · ${nChg} changed · ${nRem} removed</span></div>
+        ${diff.length?`${dPast.length?`<div class="mx-d-h">Weekends already played (${dPast.length}) — check these, they change the season record</div>${dPast.map(diffRow).join('')}`:''}
+          ${dNext.length?`<div class="mx-d-h">Upcoming weekends (${dNext.length})</div><div class="mx-d-list">${dNext.map(diffRow).join('')}</div>`:''}`
+        :'<div class="irp-empty">No differences — everything in this file matches what is already saved for those weekends.</div>'}
+      </div>`:''}
       <div class="irp-card">
         <div class="irp-card-hdr">✅ Matched referees <span class="irp-count">${matched.length}</span></div>
         <div class="mx-grid">${matched.map(r=>`<details class="mx-ref"><summary><b>${irfuEsc(r.match)}</b>
@@ -2958,13 +2982,67 @@ function irfuMxShowReview(){
           </details>`).join('')}</div>
       </div>
       <div class="mx-foot">
-        <span>Replaces any previous matrix upload. Your own notes and games are not touched, and clubs are only filled where blank.</span>
+        <span>${cov.length?`This file fills in <b>${cov.length} weekend${cov.length!==1?'s':''}</b> (${cov.length>1?fmtW(cov[0])+' – '+fmtW(cov[cov.length-1]):fmtW(cov[0])}) — these update what's on file for those weekends. `:''}${kept.length?`<b>${kept.length} other weekend${kept.length!==1?'s':''}</b> from earlier uploads (${fmtW(kept[0])} – ${fmtW(kept[kept.length-1])}) are kept. `:''}Your own notes and games are not touched, and clubs are only filled where blank.
+          ${IRFU_MATRIX?`<br><label style="display:inline-flex;gap:5px;align-items:center;margin-top:4px"><input type="checkbox" id="mx-replace-all"> Start fresh — replace everything from earlier uploads</label>`:''}</span>
         <button class="irc-btn" onclick="document.getElementById('irfu-mx').remove()">Cancel</button>
         <button class="irc-btn on" onclick="irfuMxApply()">Import</button>
       </div>
     </div></div>`;
   ov.onclick=()=>ov.remove();
   document.body.appendChild(ov);
+}
+// The Saturday of the matrix weekend a date belongs to (Mon–Sun week)
+function irfuMxSat(iso){return irfuAddDays(irfuWeekKey(iso),5);}
+// Merge: weekends filled in the new file replace what was there for those weekends;
+// every other weekend from earlier uploads is kept, so the season builds up.
+// A weekend counts as "filled in" when 5+ referees have something in it; a weekend with only the odd
+// entry (e.g. one ref's 7s far ahead) only replaces that referee's own entries for it.
+function irfuMxMerge(oldDoc,newRefs,covered){
+  const cov=new Set(covered),out={};
+  Object.entries((oldDoc&&oldDoc.refs)||{}).forEach(([n,r])=>{
+    const nr=newRefs[n],own=new Set(nr?[...nr.appts.map(a=>irfuMxSat(a.date)),...nr.unavail.map(u=>irfuMxSat(u.d))]:[]);
+    const keep=w=>!cov.has(w)&&!own.has(w);
+    out[n]={appts:(r.appts||[]).filter(a=>keep(irfuMxSat(a.date))),unavail:(r.unavail||[]).filter(u=>keep(irfuMxSat(u.d)))};
+  });
+  Object.entries(newRefs).forEach(([n,r])=>{
+    const cur=out[n]||{appts:[],unavail:[]};
+    cur.appts.push(...r.appts);cur.unavail.push(...r.unavail);
+    cur.appts.sort((a,b)=>a.date.localeCompare(b.date));cur.unavail.sort((a,b)=>a.d.localeCompare(b.d));
+    out[n]=cur;
+  });
+  return out;
+}
+// What the new file changes compared with what's already saved, weekend by weekend
+function irfuMxDiff(oldDoc,newRefs,covered){
+  if(!oldDoc||!oldDoc.refs)return[];
+  const cov=new Set(covered),out=[];
+  const label=(appts,un)=>{
+    const a=appts.map(x=>(x.role&&x.role!=='Referee'?x.role+' · ':'')+x.text).sort();
+    if(!a.length&&un.length)a.push(un.some(u=>u.why==='INJ')?'INJ':'N/A');
+    return a.join(' | ');
+  };
+  const byWk=(r)=>{const m={};(r.appts||[]).forEach(a=>{const w=irfuMxSat(a.date);(m[w]=m[w]||{a:[],u:[]}).a.push(a);});(r.unavail||[]).forEach(u=>{const w=irfuMxSat(u.d);(m[w]=m[w]||{a:[],u:[]}).u.push(u);});return m;};
+  const names=new Set([...Object.keys(oldDoc.refs),...Object.keys(newRefs)]);
+  names.forEach(n=>{
+    const o=byWk(oldDoc.refs[n]||{}),nw=byWk(newRefs[n]||{});
+    const inNew=!!newRefs[n];
+    const weeks=new Set([...Object.keys(nw),...Object.keys(o).filter(w=>cov.has(w)&&inNew)]);
+    weeks.forEach(w=>{
+      if(!cov.has(w)&&!nw[w])return;
+      const before=o[w]?label(o[w].a,o[w].u):'',after=nw[w]?label(nw[w].a,nw[w].u):'';
+      if(before===after)return;
+      out.push({n,w,before,after,kind:!before?'add':!after?'rem':'chg'});
+    });
+  });
+  return out.sort((a,b)=>a.w.localeCompare(b.w)||a.n.localeCompare(b.n));
+}
+function irfuMxKeptWeeks(oldDoc,covered){
+  const cov=new Set(covered),k=new Set();
+  Object.values((oldDoc&&oldDoc.refs)||{}).forEach(r=>{
+    (r.appts||[]).forEach(a=>{const w=irfuMxSat(a.date);if(!cov.has(w))k.add(w);});
+    (r.unavail||[]).forEach(u=>{const w=irfuMxSat(u.d);if(!cov.has(w))k.add(w);});
+  });
+  return[...k].sort();
 }
 async function irfuMxApply(){
   const res=IRFU_MX_PENDING;if(!res)return;
@@ -2990,7 +3068,14 @@ async function irfuMxApply(){
     cur.unavail.push(...r.unavail);
     refs[r.match]=cur;
   });
-  const doc={refs,fileName:res.fileName,filledTo:res.filledTo||null,importedAt:new Date().toISOString(),importedBy:SESSION?.name||''};
+  // re-read what's saved so nothing uploaded since the page opened is lost
+  try{const d=await FIRESTORE.doc('irfu_data/matrix').get();IRFU_MATRIX=d.exists?d.data():null;}catch(e){}
+  const replaceAll=document.getElementById('mx-replace-all')?.checked;
+  const old=replaceAll?null:IRFU_MATRIX;
+  const merged=irfuMxMerge(old,refs,res.covered||[]);
+  const fills=[old&&old.filledTo,res.filledTo].filter(Boolean).sort();
+  const history=[...((old&&old.history)||[]),{fileName:res.fileName,importedAt:new Date().toISOString(),by:SESSION?.name||'',from:(res.covered||[])[0]||null,to:(res.covered||[]).slice(-1)[0]||null}].slice(-40);
+  const doc={refs:merged,fileName:res.fileName,filledTo:fills.pop()||null,importedAt:new Date().toISOString(),importedBy:SESSION?.name||'',history};
   try{await FIRESTORE.doc('irfu_data/matrix').set(doc);}
   catch(e){alert('Could not save the matrix to the database (permissions?).\n'+(e.message||e));return;}
   IRFU_MATRIX=doc;
@@ -3008,7 +3093,7 @@ async function irfuMxApply(){
   IRFU_MX_PENDING=null;
   document.getElementById('irfu-mx')?.remove();
   renderIRFU();
-  toast(`Matrix imported — ${Object.keys(refs).length} referees, ${Object.values(refs).reduce((s,r)=>s+r.appts.length,0)} appointments${clubs?`, ${clubs} clubs filled`:''}`);
+  toast(`Matrix added — ${Object.values(merged).reduce((s,r)=>s+r.appts.length,0)} appointments now on file for the season${clubs?`, ${clubs} clubs filled`:''}`);
 }
 
 
