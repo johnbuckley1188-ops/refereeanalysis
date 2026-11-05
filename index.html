@@ -2697,7 +2697,7 @@ function irfuRenderCalendar(){
         if(past){gs.length?worked++:free++;}
         const col=gs.length?({'Referee':'#1a6b3e','TMO':'#7a3fb0','FPRO':'#b0457a','AR1':'#2f5fb3','AR2':'#2f5fb3'}[gs[0].role]||'#6b7a70'):un?'#e8a39c':'#dfe7e1';
         rows+=`<div class="irc-wk"${wk===irfuWeekKey(today)?' style="font-weight:700"':''}><span class="irc-wk-d">Sat ${satD.getDate()}</span><span class="irc-wk-s" style="background:${col}"></span>
-          <span class="irc-wk-t" title="${irfuEsc(gs.map(g=>g.role+': '+g.text).join(' | '))}">${gs.length?irfuEsc(gs.map(g=>(g.role!=='Referee'?g.role+' · ':'')+g.text.replace(/\s*[—–].*$/,'')).join(' | ')):un?`<span style="color:var(--red)">${[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='INJ')?'Injured':'Unavailable'}</span>`:'<span style="color:var(--txt-faint)">Free</span>'}</span></div>`;
+          <span class="irc-wk-t" title="${irfuEsc(gs.map(g=>g.role+': '+g.text).join(' | '))}">${gs.length?irfuEsc(gs.map(g=>(g.role!=='Referee'?g.role+' · ':'')+g.text.replace(/\s*[—–].*$/,'')).join(' | ')):un?`<span style="color:var(--red)">${[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='INJ')?'Injured':[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='REST')?'Rest':'Unavailable'}</span>`:'<span style="color:var(--txt-faint)">Free</span>'}</span></div>`;
         wk=irfuAddDays(wk,7);
       }
       html+=`<div class="irc-month"><h4>${md.toLocaleDateString('en-IE',{month:'long',year:'numeric'})}</h4>${rows}</div>`;
@@ -2719,7 +2719,7 @@ function irfuRenderCalendar(){
       const freeWk=wkend&&!wkGames.length&&!unav.has(iso);
       cells+=`<div class="irc-day${wkend?' wkend':''}${inM?'':' out'}${iso===today?' today':''}${unav.has(iso)?' unav':''}${freeWk&&inM?' free-wkend':''}"
         onclick="irfuToggleUnavail('${iso}')" title="${irfuCanEdit()?'Click to mark unavailable / available':''}">
-        <div class="irc-dnum"><span>${dd.getDate()}</span>${unav.has(iso)?(unavMap.get(iso)==='INJ'?'<span class="irc-unav-lbl inj">INJ</span>':'<span class="irc-unav-lbl">N/A</span>'):''}</div>${gs.map(chip).join('')}</div>`;
+        <div class="irc-dnum"><span>${dd.getDate()}</span>${unav.has(iso)?(unavMap.get(iso)==='INJ'?'<span class="irc-unav-lbl inj">INJ</span>':`<span class="irc-unav-lbl">${unavMap.get(iso)==='REST'?'REST':'N/A'}</span>`):''}</div>${gs.map(chip).join('')}</div>`;
     }
     const sat=irfuParseISO(irfuAddDays(d,5));
     if(sat.getMonth()===m-1){const wkUn=[4,5,6].some(i=>unav.has(irfuAddDays(d,i)));wkGames.length?wkWorked++:wkUn?0:wkFree++;}
@@ -2805,9 +2805,9 @@ function irfuMxClean(seg){
 function irfuMxParseCell(text,sat){
   const raw=String(text??'').replace(/\s+/g,' ').trim();
   if(!raw||raw==='0'||raw==='-')return{appts:[],status:null};
-  const st=raw.match(/^(N\s?\/\s?A|INJ(?:URED)?|Unavailable)\b(.*)$/i);
+  const st=raw.match(/^(N\s?\/\s?A|INJ(?:URED)?|Unavailable|Rest(?:\s+week(?:end)?)?|Off|Holidays?|Annual\s+leave|Leave)\b(.*)$/i);
   if(st&&!/\sv\s/i.test(raw)){
-    const status=/^inj/i.test(st[1])?'INJ':'N/A',rest=st[2].toLowerCase();
+    const status=/^inj/i.test(st[1])?'INJ':/^(rest|off)/i.test(st[1])?'REST':'N/A',rest=st[2].toLowerCase();
     const days=/sun/.test(rest)?[1]:/sat/.test(rest)?[0]:/fri/.test(rest)?[-1]:[-1,0,1];
     return{appts:[],status,days:days.map(o=>irfuAddDays(sat,o))};
   }
@@ -2828,7 +2828,15 @@ function irfuMxParseCell(text,sat){
   });
   const appts=[];let lastComp='';
   out.forEach(seg=>{
-    if(/training|\bTS\b|session|\bcamp\b|selection|^n\s?\/\s?a$|^inj/i.test(seg))return;
+    const TRN=/training|\bTS\b|session|\bcamp\b|selection/i;
+    // "Ireland Training 03/11 - Nations Cup Spain v Uruguay - AR2" / "Ireland Training 27/10_AR1 - URC Connacht v Leinster":
+    // keep the game, drop the training bit
+    if(TRN.test(seg)&&/\sv\s/i.test(seg)){
+      const parts=seg.split(/\s+[-–]\s+|_/).map(x=>x.trim()).filter(Boolean);
+      const keep=parts.filter(x=>!TRN.test(x));
+      if(keep.some(x=>/\sv\s/i.test(x)))seg=keep.join(' - ');
+    }
+    if(TRN.test(seg)||/^n\s?\/\s?a$|^inj|^rest$/i.test(seg))return;
     let text=irfuMxClean(seg);
     if(!text||text.length<3||!/[a-z]{3}/i.test(text))return;
     const cm=text.match(/^([^:]+):/);
