@@ -1068,9 +1068,9 @@ function renderGlobalFilters(){
         ${allTeams.map(t=>`<option value="${t.id}"${t.id===f.awayTeam?' selected':''}>${t.n}</option>`).join('')}
       </select></div>
     <div class="ctrl-group"><div class="ctrl-lbl" style="font-size:9px">From Date</div>
-      <input type="date" class="flt-date" value="${ddmmToISO(f.dateFrom)}" onchange="GLOBAL_FILTERS.dateFrom=isoToDDMM(this.value);renderCurrentTab()"></div>
+      <input type="date" class="flt-date" value="${ddmmToISO(f.dateFrom)}" onchange="if(dateDone(this.value)){GLOBAL_FILTERS.dateFrom=isoToDDMM(this.value);renderCurrentTab()}"></div>
     <div class="ctrl-group"><div class="ctrl-lbl" style="font-size:9px">To Date</div>
-      <input type="date" class="flt-date" value="${ddmmToISO(f.dateTo)}" onchange="GLOBAL_FILTERS.dateTo=isoToDDMM(this.value);renderCurrentTab()"></div>
+      <input type="date" class="flt-date" value="${ddmmToISO(f.dateTo)}" onchange="if(dateDone(this.value)){GLOBAL_FILTERS.dateTo=isoToDDMM(this.value);renderCurrentTab()}"></div>
     ${hasFilter?`<button class="gf-clear" onclick="GLOBAL_FILTERS={tours:[],teams:[],homeTeam:'',awayTeam:'',ref:'',dateFrom:'',dateTo:''};GF_CAT='';document.getElementById('gf-ref-inp')&&(document.getElementById('gf-ref-inp').value='');renderCurrentTab()">✕ Clear</button>`:''}`;
 }
 function renderCurrentTab(){
@@ -2316,6 +2316,7 @@ let IRFU_BIOS=null,IRFU_BIO_T={},IRFU_PAGE_TAB='overview',IRFU_SHOW_ALL_PREV=fal
 let IRFU_CAL_MONTH=null,IRFU_CAL_VIEW='month',IRFU_DEV_DRAG=null,IRFU_CAL_ROLES={ref:true,ar:true,tmo:true};
 
 // ---- small helpers ----
+function dateDone(v){return!v||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&+v.slice(0,4)>=1900);}
 function irfuEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function irfuJsArg(s){return irfuEsc(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"));}
 function irfuISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -2603,7 +2604,7 @@ function irfuRenderBio(){
   const F=irfuFresh(name);
   const fCol={fresh:'#2a8a52',due:'#e0a100',stale:'#c0392b',never:'#c9d3cb'}[F.cls];
   const inp=(f,type,ph,extra='')=>`<input class="irp-in" type="${type}" ${ed} value="${irfuEsc(b[f]||'')}" placeholder="${ph}" ${extra}
-    onchange="irfuSetBio(IRFU_PROFILE_NAME,'${f}',this.value);${f==='dob'?'irfuRenderBio()':''}">`;
+    onchange="if(dateDone(this.value)||this.type!=='date'){irfuSetBio(IRFU_PROFILE_NAME,'${f}',this.value);${f==='dob'?'irfuRenderBio()':''}}">`;
   el.innerHTML=`<div class="irp-bio-top">
       <div class="irp-photo" style="${b.photo?`background-image:url('${b.photo}');color:transparent`:''}">${initials}
         ${irfuCanEdit()?`<label class="irp-photo-btn" title="Upload photo">📷<input type="file" accept="image/*" style="display:none" onchange="irfuUploadPhoto(this)"></label>`:''}
@@ -2635,7 +2636,7 @@ function irfuFitnessHTML(b,k,label,ph,ed){
       <div class="irp-bronco-row">
         <input class="irp-bronco-score" ${ed} value="${irfuEsc(b[k]||'')}" placeholder="${ph}" onchange="irfuSetBio(IRFU_PROFILE_NAME,'${k}',this.value)">
         <input class="irp-in" type="date" ${ed} value="${irfuEsc(b[dk]||'')}" style="flex:1" title="Date completed"
-          onchange="irfuSetBio(IRFU_PROFILE_NAME,'${dk}',this.value);irfuRenderBio()">
+          onchange="if(dateDone(this.value)){irfuSetBio(IRFU_PROFILE_NAME,'${dk}',this.value);irfuRenderBio()}">
       </div>
       <div class="irp-bronco-age" style="color:${col}">${b[dk]?`Last completed ${irfuAgoText(days)}`:'No date recorded'}</div>
     </div>`;
@@ -2684,7 +2685,7 @@ function irfuRenderLoad(){
     <div class="irp-sub">🩹 Injuries</div>
     ${inj.length?'':'<div class="irp-empty">No injuries recorded</div>'}
     ${inj.map(i=>`<div class="irp-row${i.done?' done':''}">
-      <input type="date" class="irp-date" value="${irfuEsc(i.date||'')}" onchange="irfuUpdateItem('injuries','${i.id}','date',this.value)">
+      <input type="date" class="irp-date" value="${irfuEsc(i.date||'')}" onchange="if(dateDone(this.value))irfuUpdateItem('injuries','${i.id}','date',this.value)">
       <input class="irp-txt" value="${irfuEsc(i.text||'')}" placeholder="Injury / niggle…" oninput="irfuUpdateItem('injuries','${i.id}','text',this.value)" onchange="irfuRenderLoad()">
       <label style="font-size:10px;color:var(--txt-dim);display:flex;gap:3px;align-items:center;flex-shrink:0"><input type="checkbox" ${i.done?'checked':''} onchange="irfuToggleDone('injuries','${i.id}',this.checked)">Resolved</label>
       <button class="irp-del" onclick="irfuDeleteItem('injuries','${i.id}')">×</button></div>`).join('')}
@@ -2729,7 +2730,7 @@ function irfuGameRowHTML(r,i){
   }
   const id=r.it.id,src=r.src;
   return`<div class="irg-row${r.date===today?' today':''}">
-    <input type="date" class="irp-date" value="${irfuEsc(r.date)}" onchange="irfuUpdateItem('${src}','${id}','date',this.value);irfuRenderGames()">
+    <input type="date" class="irp-date" value="${irfuEsc(r.date)}" onchange="if(dateDone(this.value)){irfuUpdateItem('${src}','${id}','date',this.value);irfuRenderGames()}">
     <select class="irg-role ${irfuRoleCls(r.role)}" onchange="irfuUpdateItem('${src}','${id}','role',this.value);this.className='irg-role '+irfuRoleCls(this.value)">
       ${IRFU_ROLES.map(x=>`<option${x===r.role?' selected':''}>${x}</option>`).join('')}</select>
     <input class="irp-txt" value="${irfuEsc(r.text)}" placeholder="e.g. URC: Leinster vs Munster — Aviva" oninput="irfuUpdateItem('${src}','${id}','text',this.value)">
