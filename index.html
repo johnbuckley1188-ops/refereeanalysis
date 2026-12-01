@@ -377,7 +377,12 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .irfu-share-btn.unshare{background:transparent;border:1px solid rgba(26,107,62,.35);color:var(--green)}
 .irfu-share-btn.unshare:hover{background:rgba(26,107,62,.12)}
 /* ==== DEPTH CHART: freshness line, risk flag, filter ==== */
-.irfu-chip{position:relative;overflow:hidden;padding-bottom:8px}
+.irfu-chip{position:relative;overflow:hidden}
+.irfu-badge{height:18px;width:auto;max-width:34px;object-fit:contain;flex-shrink:0}
+.irfu-badge-txt{font-size:8.5px;font-weight:800;letter-spacing:.4px;color:#fff;background:#0f4a2a;border-radius:4px;padding:2px 4px;flex-shrink:0}
+.irp-hdr .irfu-badge{height:26px;max-width:46px;background:#fff;border-radius:5px;padding:2px}
+.irp-badge-btn{font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.4);color:#fff;background:transparent;white-space:nowrap}
+.irp-badge-btn.on{background:#fff;color:#0f4a2a;border-color:#fff}
 .irfu-fresh{position:absolute;left:0;right:0;bottom:0;height:3px}
 .irfu-fresh-fresh{background:#2a8a52}
 .irfu-fresh-due{background:#e0a100}
@@ -434,6 +439,11 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .irp-bronco{margin-top:12px;padding:10px;border-radius:9px;background:var(--green-dim);border:1px solid rgba(26,107,62,.18)}
 .irp-bronco-row{display:flex;gap:8px;align-items:center}
 .irp-bronco-score{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;color:var(--green);background:transparent;border:none;width:84px;outline:none;padding:0}
+.irp-bronco+.irp-bronco{margin-top:8px}
+.irp-fit-hide{font-size:10px;font-weight:600;color:var(--txt-faint);text-transform:none;letter-spacing:0;padding:1px 6px;border-radius:5px}
+.irp-fit-hide:hover{background:#fff;color:var(--red)}
+.irp-fit-show{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.irp-fit-show button{font-size:11px;font-weight:600;color:var(--green);padding:3px 8px;border-radius:6px;border:1px dashed rgba(26,107,62,.35)}
 .irp-bronco-age{font-size:11px;font-weight:600}
 .irp-upd{margin-top:10px;font-size:11px;color:var(--txt-faint);display:flex;align-items:center;gap:6px}
 .irp-upd i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -456,6 +466,11 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .irp-strip div.na{background:repeating-linear-gradient(45deg,#e7ebe8 0 3px,#fff 3px 6px)}
 .irp-strip div.now{outline:2px solid #0f4a2a;outline-offset:1px}
 .irp-strip div.fut{opacity:.55}
+.irp-strip-row{display:flex;align-items:center;gap:6px}
+.irp-strip-row .irp-strip{flex:1;margin:2px 0}
+.irp-strip-name{width:48px;flex-shrink:0;font-size:10px;font-weight:700;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.4px}
+.irp-strip div.on.tmo{background:#7a3fb0;border-color:#7a3fb0}
+.irp-strip-note{font-size:10px;color:var(--txt-faint);margin-top:4px;line-height:1.4}
 .irp-strip-lbl{display:flex;justify-content:space-between;font-size:9px;color:var(--txt-faint)}
 .irp-thr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--txt-dim);margin-top:8px}
 .irp-thr input{width:42px;padding:3px 5px;border:1px solid var(--border);border-radius:5px;font-size:11px;text-align:center}
@@ -485,30 +500,39 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .irg-row .irg-score+.irp-del{margin-left:0}
 .irg-dlabel{font-size:11px;color:var(--txt-dim);padding-left:2px}
 .irg-role{font-size:10px;font-weight:800;border-radius:6px;padding:3px 4px;border:none;color:#fff;text-align:center;cursor:pointer;appearance:none;-webkit-appearance:none}
-.irg-role.r-Referee{background:#1a6b3e}.irg-role.r-AR1,.irg-role.r-AR2{background:#2f5fb3}.irg-role.r-TMO{background:#7a3fb0}.irg-role.r-FPRO{background:#b0457a}.irg-role.r-No4,.irg-role.r-No5{background:#6b7a70}
+.irg-role.r-Referee{background:#1a6b3e}.irg-role.r-AR1,.irg-role.r-AR2,.irg-role.r-AR3,.irg-role.r-AR4,.irg-role.r-AR5{background:#2f5fb3}.irg-role.r-TMO{background:#7a3fb0}.irg-role.r-FPRO{background:#b0457a}.irg-role.r-No4,.irg-role.r-No5{background:#6b7a70}
 .irg-txt-ro{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .irg-score{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;color:var(--green);white-space:nowrap}
 .irg-opta{font-size:8px;font-weight:800;letter-spacing:.6px;background:var(--green-dim);color:var(--green);padding:1px 5px;border-radius:6px;margin-left:4px;vertical-align:middle}
 .irg-more{font-size:11px;font-weight:600;color:var(--txt-dim);padding:4px 2px}
 .irg-list{overflow-y:auto;margin:0 -4px 4px;padding:0 4px;overscroll-behavior:contain}
 .irg-list.scrolls{border-bottom:1px solid var(--border-light);box-shadow:inset 0 -10px 8px -10px rgba(0,0,0,.15)}
-.irg-tally{display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 10px}
-.irg-tally span{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--txt-dim);background:var(--bg);border-radius:8px;padding:2px 8px}
-.irg-tally b{color:var(--txt);font-weight:800}
-.irg-tally i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.irg-tally{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}
+.irg-tally span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--txt-dim);background:var(--bg);border:1px solid var(--border-light);border-radius:8px;padding:4px 10px}
+.irg-tally b{color:var(--txt);font-weight:800;font-family:'Barlow Condensed',sans-serif;font-size:18px;line-height:1}
+.irg-tally i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.irg-total{display:inline-flex;align-items:baseline;gap:4px;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--txt);letter-spacing:0;line-height:1;background:var(--green-dim);border-radius:8px;padding:2px 9px}
+.irg-total small{font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.8px;color:var(--green);text-transform:uppercase}
+.irg-rag{display:inline-flex;gap:3px;margin-left:4px}
+.irg-rag button{width:16px;height:16px;border-radius:50%;border:2px solid;opacity:.35;background:transparent;padding:0}
+.irg-rag button:hover:not(:disabled){opacity:.8}
+.irg-rag button.on{opacity:1}
+.irg-rag .rag-g{border-color:#2a8a52}.irg-rag .rag-g.on{background:#2a8a52}
+.irg-rag .rag-a{border-color:#e0a100}.irg-rag .rag-a.on{background:#e0a100}
+.irg-rag .rag-r{border-color:#c0392b}.irg-rag .rag-r.on{background:#c0392b}
 .irg-tally .zero{opacity:.45}
 .irg-more:hover{color:var(--green)}
 /* Development board */
-.irp-dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.irp-devcol{background:var(--bg);border-radius:10px;padding:8px;min-height:120px;border:2px dashed transparent;transition:border-color .12s,background .12s}
+.irp-dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.irp-devcol{background:var(--bg);border-radius:10px;padding:6px;min-height:0;border:2px dashed transparent;transition:border-color .12s,background .12s}
 .irp-devcol.drag-over{border-color:var(--green);background:var(--green-dim)}
 .irp-devcol-hdr{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:2px 4px 8px}
 .irp-devcol-hdr i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.irp-devcard{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 6px 6px 4px;margin-bottom:6px;display:flex;gap:4px;align-items:flex-start;box-shadow:var(--shadow)}
+.irp-devcard{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:3px 4px 3px 3px;margin-bottom:4px;display:flex;gap:4px;align-items:flex-start;box-shadow:var(--shadow)}
 .irp-devcard.dragging{opacity:.35}
 .irp-devgrip{cursor:grab;color:var(--txt-faint);font-size:13px;padding:3px 2px;user-select:none}
 .irp-devtxt{flex:1;min-width:0;border:none;background:transparent;font-size:12px;line-height:1.45;color:var(--txt);resize:none;outline:none;overflow:hidden;font-family:inherit;padding:2px}
-.irp-devbtns{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.irp-devbtns{display:flex;flex-direction:row;gap:1px;flex-shrink:0;align-self:center}
 .irp-devbtns button{font-size:11px;color:var(--txt-faint);width:20px;height:18px;border-radius:4px;line-height:1}
 .irp-devbtns button:hover{background:var(--green-dim);color:var(--green)}
 .irp-devbtns button.x:hover{background:var(--red-dim);color:var(--red)}
@@ -516,6 +540,8 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 /* Notes */
 .irp-note{background:var(--bg);border:1px solid var(--border-light);border-radius:8px;padding:6px 8px;margin-bottom:6px}
 .irp-note-top{display:flex;align-items:center;gap:6px}
+.irp-note-date{font-size:11px;font-weight:700;color:var(--green)}
+.irp-note-by{font-size:10px;color:var(--txt-faint)}
 .irp-note textarea{width:100%;border:none;background:transparent;font-size:12px;line-height:1.5;resize:none;outline:none;overflow:hidden;font-family:inherit;color:var(--txt);padding:2px 0}
 /* Calendar */
 .irc-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -535,7 +561,7 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .irc-day.free-wkend{background:#f0f7ff}
 .irc-dnum{font-size:11px;font-weight:700;color:var(--txt-dim);display:flex;justify-content:space-between}
 .irc-game{font-size:10px;line-height:1.25;border-radius:5px;padding:3px 5px;color:#fff;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.irc-game.r-Referee{background:#1a6b3e}.irc-game.r-AR1,.irc-game.r-AR2{background:#2f5fb3}.irc-game.r-TMO{background:#7a3fb0}.irc-game.r-FPRO{background:#b0457a}.irc-game.r-No4,.irc-game.r-No5{background:#6b7a70}
+.irc-game.r-Referee{background:#1a6b3e}.irc-game.r-AR1,.irc-game.r-AR2,.irc-game.r-AR3,.irc-game.r-AR4,.irc-game.r-AR5{background:#2f5fb3}.irc-game.r-TMO{background:#7a3fb0}.irc-game.r-FPRO{background:#b0457a}.irc-game.r-No4,.irc-game.r-No5{background:#6b7a70}
 .irc-unav-lbl{font-size:9px;font-weight:700;color:var(--red)}
 .irc-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--txt-dim);margin-top:10px}
 .irc-legend span{display:inline-flex;align-items:center;gap:5px}
@@ -548,6 +574,15 @@ tr.sel-row td{background:var(--green-dim)!important;color:var(--green)!important
 .irc-wk-d{width:52px;color:var(--txt-faint);flex-shrink:0}
 .irc-wk-s{width:10px;height:10px;border-radius:3px;flex-shrink:0;background:#dfe7e1}
 .irc-wk-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irc-roles{display:flex;gap:4px;margin-left:8px}
+.irc-role{font-size:11px;font-weight:700;padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--txt-faint)}
+.irc-role.on{background:var(--c);border-color:var(--c);color:#fff}
+.irc-rag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle;border:1.5px solid #fff;box-sizing:content-box}
+.irc-rag.rag-g{background:#2a8a52}.irc-rag.rag-a{background:#e0a100}.irc-rag.rag-r{background:#c0392b}
+.irc-wk .irc-rag,.irc-legend .irc-rag,.irc-ragsum .irc-rag{border:none;width:10px;height:10px}
+.irc-ragsum{display:flex!important;gap:10px;align-items:center}
+.irc-ragsum span{display:inline-flex;align-items:center}
+.irc-ragsum b{font-size:16px!important;margin-right:0!important}
 .irc-hint{font-size:11px;color:var(--txt-faint);margin-top:6px}
 .irg-mx{font-size:8px;font-weight:800;letter-spacing:.6px;background:#e8eefb;color:#2f5fb3;padding:2px 6px;border-radius:6px}
 .irg-row.mx-row{background:#fbfcff}
@@ -1668,8 +1703,58 @@ async function irfuLoad(){
     try{const s=localStorage.getItem('irfu_profiles');if(s)IRFU_PROFILES=JSON.parse(s);}catch(e){}
   }
   if(!IRFU_PROFILES)IRFU_PROFILES={};
-  await Promise.all([irfuLoadBios(),irfuLoadMatrix()]);
+  if(!Array.isArray(IRFU_STATE.irfuBadge))IRFU_STATE.irfuBadge=[...(IRFU_STATE.hp||[]),...(IRFU_STATE.hpd||[])];
+  await Promise.all([irfuLoadBios(),irfuLoadMatrix(),irfuLoadBrand(),irfuLoadRatings()]);
 }
+// ---- IRFU logo badge beside selected names ----
+let IRFU_BRAND=null;
+async function irfuLoadBrand(){try{const d=await FIRESTORE.doc('irfu_data/branding').get();IRFU_BRAND=d.exists?d.data():{};}catch(e){IRFU_BRAND={};}}
+function irfuHasBadge(name){return((IRFU_STATE&&IRFU_STATE.irfuBadge)||[]).includes(name);}
+function irfuBadgeHTML(){return IRFU_BRAND&&IRFU_BRAND.logo?`<img class="irfu-badge" src="${IRFU_BRAND.logo}" alt="IRFU">`:'<span class="irfu-badge-txt">IRFU</span>';}
+function irfuToggleBadge(name){
+  if(!irfuCanEdit())return;
+  const l=IRFU_STATE.irfuBadge=IRFU_STATE.irfuBadge||[];
+  IRFU_STATE.irfuBadge=l.includes(name)?l.filter(n=>n!==name):[...l,name];
+  irfuSave(false);irfuRefreshChipDot(name);irfuRenderHeader();
+}
+function irfuUploadLogo(input){
+  const file=input.files&&input.files[0];input.value='';if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const H=96,W=Math.round(img.naturalWidth*H/img.naturalHeight),c=document.createElement('canvas');c.width=W;c.height=H;
+    c.getContext('2d').drawImage(img,0,0,W,H);URL.revokeObjectURL(url);
+    const logo=c.toDataURL('image/png');
+    FIRESTORE.doc('irfu_data/branding').set({logo},{merge:true}).then(()=>{IRFU_BRAND={...(IRFU_BRAND||{}),logo};renderIRFU();toast('Logo saved');})
+      .catch(()=>toast('Could not save the logo','err'));
+  };
+  img.onerror=()=>toast('Could not read that image','err');
+  img.src=url;
+}
+// ---- Shared performance ratings (red / amber / green) on refereed games ----
+let IRFU_RATINGS=null,IRFU_RATING_T={};
+async function irfuLoadRatings(){try{const d=await FIRESTORE.doc('irfu_data/ratings').get();IRFU_RATINGS=d.exists?(d.data().refs||{}):{};}catch(e){IRFU_RATINGS={};}}
+function irfuRateKey(r){
+  const t=irfuTeamsFromText(r.text)||{};
+  return irfuWeekKey(r.date)+'|'+String(t.h||r.text||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,6);
+}
+function irfuRating(name,r){
+  const m=(IRFU_RATINGS||{})[name]||{};
+  const v=m[irfuRateKey(r)];if(v&&v.v)return v.v;
+  // same week, only one rated game → use it (survives small text changes, e.g. Opta names)
+  const wk=irfuWeekKey(r.date)+'|',hits=Object.entries(m).filter(([k,x])=>k.startsWith(wk)&&x&&x.v);
+  return hits.length===1?hits[0][1].v:'';
+}
+function irfuSetRating(name,r,v){
+  if(!irfuCanEdit())return;
+  IRFU_RATINGS=IRFU_RATINGS||{};
+  const m=IRFU_RATINGS[name]=IRFU_RATINGS[name]||{},wk=irfuWeekKey(r.date)+'|';
+  // clear any older key for the same game week, then set
+  Object.keys(m).filter(k=>k.startsWith(wk)).forEach(k=>{m[k]={v:''};});
+  const key=irfuRateKey(r);
+  m[key]=v?{v,date:r.date,text:r.text,by:SESSION?.name||'',at:new Date().toISOString()}:{v:''};
+  FIRESTORE.doc('irfu_data/ratings').set({refs:{[name]:m}},{merge:true}).catch(()=>toast('Rating not saved (permissions?)','err'));
+}
+
 function irfuSave(touch=true){
   // Stamp "last updated" on the referee whose page is open
   if(touch&&IRFU_PROFILE_NAME&&IRFU_PROFILES&&IRFU_PROFILES[IRFU_PROFILE_NAME])
@@ -1758,7 +1843,7 @@ function irfuItemId(){return Date.now().toString(36)+Math.random().toString(36).
 // ---- Board chip rendering ----
 function irfuHasNotes(name){
   const b=typeof irfuBio==='function'?irfuBio(name):{};
-  if(['dob','province','height','weight','bronco','photo'].some(k=>b[k]))return true; // club alone (auto-filled from the matrix) doesn't count
+  if(['dob','province','bronco','rss','photo'].some(k=>b[k]))return true; // club alone (auto-filled from the matrix) doesn't count
   const prof=IRFU_PROFILES&&IRFU_PROFILES[name];
   if(!prof)return false;
   return IRFU_PROF_FIELDS.some(f=>(prof[f.key]||[]).some(i=>i.text&&i.text.trim()));
@@ -1785,9 +1870,8 @@ function irfuChipHTML(name,catId){
   return `<div class="irfu-chip${notesCls}${dimmed}" draggable="true" data-name="${esc}" data-cat="${catId}"
     ondragstart="irfuDragStart(event)" ondragend="irfuDragEnd(event)"
     onclick="irfuChipClick(event,this)" title="${F.label}">
-    <span class="irfu-grip">⠿</span><span class="irfu-name">${name}</span>${riskHTML}${dotHTML}
+    <span class="irfu-grip">⠿</span><span class="irfu-name">${name}</span>${irfuHasBadge(name)?irfuBadgeHTML():''}${riskHTML}${dotHTML}
     <button class="irfu-x" onclick="event.stopPropagation();irfuRemoveName(this)" title="Remove">×</button>
-    <span class="irfu-fresh irfu-fresh-${F.cls}"></span>
   </div>`;
 }
 async function renderIRFU(){
@@ -1831,15 +1915,15 @@ async function renderIRFU(){
         <span>📷</span> Import Headshots</button>
       <input type="file" id="irfu-ph-input" accept="image/*" multiple webkitdirectory style="display:none" onchange="irfuHandlePhotoFolder(this)">`:''}
       ${IRFU_MATRIX?`<span class="irfu-mx-status" title="${irfuEsc(IRFU_MATRIX.fileName||'')}">Matrix: uploaded ${irfuAgoText(irfuDaysAgo(IRFU_MATRIX.importedAt))}${IRFU_MATRIX.importedBy?' by '+irfuEsc(IRFU_MATRIX.importedBy):''}${IRFU_MATRIX.filledTo?` · filled to ${irfuFmtDate(IRFU_MATRIX.filledTo,{day:'numeric',month:'short'})}`:''}</span>`:''}
+      ${SESSION&&SESSION.type==='admin'?`<button class="irfu-filter-btn" onclick="document.getElementById('irfu-logo-input').click()" style="gap:5px" title="Upload the IRFU logo image used beside selected names">
+        ${irfuBadgeHTML()} ${IRFU_BRAND&&IRFU_BRAND.logo?'Change logo':'Upload IRFU logo'}</button>
+      <input type="file" id="irfu-logo-input" accept="image/*" style="display:none" onchange="irfuUploadLogo(this)">`:''}
       <button class="irfu-filter-btn" onclick="irfuDownloadCSVTemplate()" style="gap:5px;opacity:0.7" title="Download blank CSV template">
         <span>⬇️</span> CSV Template
       </button>
     </div>
     <div class="irfu-legend">
-      <span><i style="background:#2a8a52"></i>Updated ≤ 7 days</span>
-      <span><i style="background:#e0a100"></i>8–14 days</span>
-      <span><i style="background:#c0392b"></i>14+ days</span>
-      <span><i style="background:repeating-linear-gradient(90deg,#c9d3cb 0 4px,transparent 4px 7px)"></i>Never</span>
+      <span>${irfuBadgeHTML()} IRFU</span>
       <span><span class="irfu-notes-dot"></span>Has data</span>
       <span><span class="irfu-risk irfu-risk-amber"></span><span class="irfu-risk irfu-risk-red"></span>Load / injury flag</span>
     </div>
@@ -2149,7 +2233,9 @@ function irfuRefreshChipDot(name){
 }
 
 // ===================== REFEREE PAGE =====================
-const IRFU_ROLES=['Referee','AR1','AR2','TMO','FPRO','No.4','No.5'];
+const IRFU_ROLES=['Referee','AR1','AR2','AR3','AR4','AR5','No.4','No.5','TMO','FPRO'];
+// Load groups: Referee | AR (AR1–AR5, No.4, No.5) | TMO (TMO, FPRO — not counted towards load)
+function irfuRoleGroup(role){const r=role||'Referee';if(r==='TMO'||r==='FPRO')return'tmo';if(/^AR|^No\./.test(r))return'ar';return'ref';}
 const IRFU_DEV_COLS=[
   {key:'dev_current',label:'Current',color:'#1a6b3e'},
   {key:'dev_upcoming',label:'Upcoming',color:'#2f5fb3'},
@@ -2157,7 +2243,7 @@ const IRFU_DEV_COLS=[
 ];
 const IRFU_PROVINCES=['','Connacht','Leinster','Munster','Ulster','Other'];
 let IRFU_BIOS=null,IRFU_BIO_T={},IRFU_PAGE_TAB='overview',IRFU_SHOW_ALL_PREV=false;
-let IRFU_CAL_MONTH=null,IRFU_CAL_VIEW='month',IRFU_DEV_DRAG=null;
+let IRFU_CAL_MONTH=null,IRFU_CAL_VIEW='month',IRFU_DEV_DRAG=null,IRFU_CAL_ROLES={ref:true,ar:true,tmo:true};
 
 // ---- small helpers ----
 function irfuEsc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -2175,6 +2261,7 @@ function irfuNormRole(r){
   const s=(r||'').toLowerCase().replace(/\s+/g,'');
   if(!s||s==='referee'||s==='ref')return'Referee';
   if(s==='ar1')return'AR1';if(s==='ar2'||s==='ar')return s==='ar'?'AR1':'AR2';
+  if(s==='ar3')return'AR3';if(s==='ar4')return'AR4';if(s==='ar5')return'AR5';
   if(s==='tmo')return'TMO';if(s==='fpro')return'FPRO';
   if(s.includes('4'))return'No.4';if(s.includes('5'))return'No.5';
   return'Referee';
@@ -2294,8 +2381,11 @@ function irfuLoadCfg(){return Object.assign({amber:5,red:6},(IRFU_STATE&&IRFU_ST
 function irfuLoadInfo(name){
   const cfg=irfuLoadCfg(),g=irfuGames(name),today=irfuToday(),thisWk=irfuWeekKey(today);
   const prof=(IRFU_PROFILES||{})[name]||{};
-  const weeks=new Map();
-  g.all.forEach(r=>{if(r.date){const k=irfuWeekKey(r.date);if(!weeks.has(k))weeks.set(k,[]);weeks.get(k).push(r);}});
+  // weeks = weeks with a Referee or AR appointment (TMO/FPRO is not counted towards load)
+  const weeks=new Map(),allWeeks=new Map(),grpWeeks={ref:new Map(),ar:new Map(),tmo:new Map()};
+  g.all.forEach(r=>{if(!r.date)return;const k=irfuWeekKey(r.date),grp=irfuRoleGroup(r.role);
+    [allWeeks,grpWeeks[grp]].forEach(m=>{if(!m.has(k))m.set(k,[]);m.get(k).push(r);});
+    if(grp!=='tmo'){if(!weeks.has(k))weeks.set(k,[]);weeks.get(k).push(r);}});
   // Consecutive weeks with a game, up to and including this week
   let cur=0,k=weeks.has(thisWk)?thisWk:irfuAddDays(thisWk,-7);
   while(weeks.has(k)){cur++;k=irfuAddDays(k,-7);}
@@ -2307,8 +2397,9 @@ function irfuLoadInfo(name){
   const lvl=n=>n>=cfg.red?'red':n>=cfg.amber?'amber':'green';
   const level=lvl(peak);
   const from28=irfuAddDays(today,-27),to28=irfuAddDays(today,28);
-  const last28=g.all.filter(r=>r.date&&r.date>=from28&&r.date<=today).length;
-  const next28=g.all.filter(r=>r.date&&r.date>today&&r.date<=to28).length;
+  const counts=r=>irfuRoleGroup(r.role)!=='tmo';
+  const last28=g.all.filter(r=>r.date&&r.date>=from28&&r.date<=today&&counts(r)).length;
+  const next28=g.all.filter(r=>r.date&&r.date>today&&r.date<=to28&&counts(r)).length;
   let nextFree=null;
   for(let i=0;i<20;i++){const wk=irfuAddDays(thisWk,i*7);if(!weeks.has(wk)){nextFree=wk;break;}}
   const unav=irfuUnavailMap(name);
@@ -2321,9 +2412,10 @@ function irfuLoadInfo(name){
     const wk=irfuAddDays(thisWk,i*7);
     let run=0,j=wk;while(weeks.has(j)){run++;j=irfuAddDays(j,-7);}
     const un=[...unav.keys()].some(d=>irfuWeekKey(d)===wk);
-    strip.push({wk,on:weeks.has(wk),lvl:lvl(run),now:i===0,fut:i>0,un,games:weeks.get(wk)||[]});
+    strip.push({wk,on:weeks.has(wk),lvl:lvl(run),now:i===0,fut:i>0,un,games:weeks.get(wk)||[],
+      ref:grpWeeks.ref.get(wk)||[],ar:grpWeeks.ar.get(wk)||[],tmo:grpWeeks.tmo.get(wk)||[]});
   }
-  return{cfg,cur,proj,peak,level,flag,injured,mxInj,unav,last28,next28,nextFree,strip,weeks,games:g};
+  return{cfg,cur,proj,peak,level,flag,injured,mxInj,unav,last28,next28,nextFree,strip,weeks,allWeeks,grpWeeks,games:g};
 }
 
 // ---- Page open/close ----
@@ -2388,12 +2480,13 @@ async function irfuRenderHeader(){
   try{if(FIRESTORE&&SESSION){const d=await FIRESTORE.doc(`irfu_shared/${SESSION.uid}`).get();isShared=d.exists&&!!(d.data()?.profiles?.[name]);}}catch(e){}
   const loadTxt=L.injured?'Injury flagged':L.level==='green'?`Load OK · ${L.peak} wk run`:`${L.level==='red'?'High':'Elevated'} load · ${L.peak} wks in a row`;
   el.innerHTML=`<div class="irp-hdr-top">
-      <div class="irp-hdr-name">${irfuEsc(name)}</div>
+      <div class="irp-hdr-name">${irfuEsc(name)}</div>${irfuHasBadge(name)?irfuBadgeHTML():''}
       <div class="irp-hdr-meta">
         <span class="irp-pill">${cat?irfuEsc(cat.label):'Unassigned'}</span>
         <span class="irp-pill ${L.flag}">${loadTxt}</span>
         <span class="irp-pill">${F.label}</span>
       </div>
+      ${irfuCanEdit()?`<button class="irp-badge-btn${irfuHasBadge(name)?' on':''}" onclick="irfuToggleBadge('${irfuJsArg(name)}')" title="Show the IRFU logo beside this name on the depth chart">${irfuHasBadge(name)?'✓ IRFU logo':'+ IRFU logo'}</button>`:''}
       <div class="irp-share">${isShared?'✓ Shared with team':'Private notes'}
         <button class="${isShared?'unshare':''}" onclick="${isShared?`irfuUnshareProfile('${irfuJsArg(name)}')`:`irfuShareProfile('${irfuJsArg(name)}')`}">${isShared?'Unshare':'Share'}</button></div>
       <button class="irp-close" onclick="irfuCloseProfile()">✕</button>
@@ -2437,22 +2530,28 @@ function irfuRenderBio(){
     </div>
     <div class="irp-facts">
       <label>Date of birth</label>${inp('dob','date','')}
-      <label>Height</label><div class="irp-unit">${inp('height','number','—','min="140" max="220" step="1"')}<span>cm</span></div>
-      <label>Weight</label><div class="irp-unit">${inp('weight','number','—','min="40" max="160" step="0.1"')}<span>kg</span></div>
       <label>Club</label>${inp('club','text','Club')}
       <label>Province</label><select class="irp-in" ${ed} onchange="irfuSetBio(IRFU_PROFILE_NAME,'province',this.value);irfuRenderBio()">
         ${IRFU_PROVINCES.map(p=>`<option value="${p}"${(b.province||'')===p?' selected':''}>${p||'—'}</option>`).join('')}</select>
     </div>
-    <div class="irp-bronco">
-      <div class="irp-card-hdr" style="margin-bottom:4px">🏃 Bronco</div>
-      <div class="irp-bronco-row">
-        <input class="irp-bronco-score" ${ed} value="${irfuEsc(b.bronco||'')}" placeholder="m:ss" onchange="irfuSetBio(IRFU_PROFILE_NAME,'bronco',this.value)">
-        <input class="irp-in" type="date" ${ed} value="${irfuEsc(b.broncoDate||'')}" style="flex:1" title="Date completed"
-          onchange="irfuSetBio(IRFU_PROFILE_NAME,'broncoDate',this.value);irfuRenderBio()">
-      </div>
-      <div class="irp-bronco-age" style="color:${bCol}">${b.broncoDate?`Last completed ${irfuAgoText(bDays)}`:'No date recorded'}</div>
-    </div>
+    ${irfuFitnessHTML(b,'bronco','🏃 Bronco','m:ss',ed)}
+    ${irfuFitnessHTML(b,'rss','🔁 Repeated Sprint Shuttle','score',ed)}
+    ${irfuCanEdit()&&(b.hide_bronco||b.hide_rss)?`<div class="irp-fit-show">${b.hide_bronco?`<button onclick="irfuSetBio(IRFU_PROFILE_NAME,'hide_bronco',false);irfuRenderBio()">+ Show Bronco</button>`:''}${b.hide_rss?`<button onclick="irfuSetBio(IRFU_PROFILE_NAME,'hide_rss',false);irfuRenderBio()">+ Show Repeated Sprint Shuttle</button>`:''}</div>`:''}
     <div class="irp-upd"><i style="background:${fCol}"></i>${F.label}${b.updatedBy&&b.updatedAt===irfuLastUpdated(name)?` by ${irfuEsc(b.updatedBy)}`:''}</div>`;
+}
+function irfuFitnessHTML(b,k,label,ph,ed){
+  if(b['hide_'+k])return'';
+  const dk=k+'Date',days=b[dk]?irfuDaysAgo(irfuParseISO(b[dk])):null;
+  const col=days===null?'var(--txt-faint)':days<=56?'var(--green)':days<=90?'#b06a00':'var(--red)';
+  return`<div class="irp-bronco">
+      <div class="irp-card-hdr" style="margin-bottom:4px">${label}<span class="sp"></span>${irfuCanEdit()?`<button class="irp-fit-hide" title="Hide — this referee doesn't do this test" onclick="irfuSetBio(IRFU_PROFILE_NAME,'hide_${k}',true);irfuRenderBio()">Hide</button>`:''}</div>
+      <div class="irp-bronco-row">
+        <input class="irp-bronco-score" ${ed} value="${irfuEsc(b[k]||'')}" placeholder="${ph}" onchange="irfuSetBio(IRFU_PROFILE_NAME,'${k}',this.value)">
+        <input class="irp-in" type="date" ${ed} value="${irfuEsc(b[dk]||'')}" style="flex:1" title="Date completed"
+          onchange="irfuSetBio(IRFU_PROFILE_NAME,'${dk}',this.value);irfuRenderBio()">
+      </div>
+      <div class="irp-bronco-age" style="color:${col}">${b[dk]?`Last completed ${irfuAgoText(days)}`:'No date recorded'}</div>
+    </div>`;
 }
 function irfuUploadPhoto(input){
   const file=input.files&&input.files[0];if(!file)return;
@@ -2482,13 +2581,17 @@ function irfuRenderLoad(){
     <div class="irp-load-banner ${L.level}">${msg}</div>
     ${L.mxInj?`<div class="irp-load-banner red">🩹 Marked INJ on the AIL matrix this week</div>`:L.injured?`<div class="irp-load-banner red">🩹 Open injury recorded below</div>`:''}
     <div class="irp-stats">
-      <div class="irp-stat"><b>${L.last28}</b><span>last 28 days</span></div>
-      <div class="irp-stat"><b>${L.next28}</b><span>next 28 days</span></div>
+      <div class="irp-stat"><b>${L.last28}</b><span>Ref/AR last 28 days</span></div>
+      <div class="irp-stat"><b>${L.next28}</b><span>Ref/AR next 28 days</span></div>
       <div class="irp-stat"><b style="font-size:13px;line-height:19px">${L.nextFree?irfuFmtDate(L.nextFree,{day:'numeric',month:'short'}):'—'}</b><span>next free week</span></div>
     </div>
-    <div class="irp-strip">${L.strip.map(s=>`<div class="${s.on?'on '+s.lvl:''}${s.un&&!s.on?' na':''}${s.now?' now':''}${s.fut?' fut':''}"
-      title="w/c ${irfuFmtDate(s.wk,{day:'numeric',month:'short'})}${s.games.length?' — '+irfuEsc(s.games.map(g=>g.role+': '+g.text).join(' | ')):s.un?' — unavailable':' — free'}"></div>`).join('')}</div>
-    <div class="irp-strip-lbl"><span>8 wks ago</span><span>this week</span><span>+5 wks</span></div>
+    ${[['ref','Referee'],['ar','AR'],['tmo','TMO']].map(([gk,gl])=>`<div class="irp-strip-row"><span class="irp-strip-name">${gl}</span>
+      <div class="irp-strip">${L.strip.map(s=>{const gs=s[gk],on=gs.length>0;
+        const cls=on?(gk==='tmo'?'on tmo':'on '+s.lvl):'';
+        return`<div class="${cls}${s.un&&!s.on&&!on?' na':''}${s.now?' now':''}${s.fut?' fut':''}"
+          title="w/c ${irfuFmtDate(s.wk,{day:'numeric',month:'short'})}${on?' — '+irfuEsc(gs.map(g=>g.role+': '+g.text).join(' | ')):s.un?' — unavailable':''}"></div>`;}).join('')}</div></div>`).join('')}
+    <div class="irp-strip-row"><span class="irp-strip-name"></span><div class="irp-strip-lbl" style="flex:1"><span>8 wks ago</span><span>this week</span><span>+5 wks</span></div></div>
+    <div class="irp-strip-note">Referee and AR weeks count towards load (green → amber → red as the run builds). TMO weeks are shown but don't count.</div>
     ${irfuCanEdit()?`<div class="irp-thr">Flag amber at <input type="number" min="1" max="20" value="${L.cfg.amber}" onchange="irfuSetLoadCfg('amber',this.value)">
       red at <input type="number" min="1" max="20" value="${L.cfg.red}" onchange="irfuSetLoadCfg('red',this.value)"> weeks in a row</div>`:''}
     <div class="irp-sub">🩹 Injuries</div>
@@ -2509,8 +2612,20 @@ function irfuSetLoadCfg(k,v){
 }
 
 // ---- Games card ----
-function irfuGameRowHTML(r){
-  const today=irfuToday();
+let IRFU_PREV_ROWS=[];
+// Red / amber / green rating — only on refereed games that have been played
+function irfuRagHTML(r,i){
+  if(i===undefined||irfuRoleGroup(r.role)!=='ref'||!r.date||r.date>=irfuToday())return'';
+  const cur=irfuRating(IRFU_PROFILE_NAME,r),ed=irfuCanEdit();
+  return`<span class="irg-rag" title="Rate the performance">${['g','a','r'].map(v=>`<button class="rag-${v}${cur===v?' on':''}"${ed?` onclick="irfuRagClick(${i},'${v}')"`:' disabled'}></button>`).join('')}</span>`;
+}
+function irfuRagClick(i,v){
+  const r=IRFU_PREV_ROWS[i];if(!r||irfuRoleGroup(r.role)!=='ref')return;
+  irfuSetRating(IRFU_PROFILE_NAME,r,irfuRating(IRFU_PROFILE_NAME,r)===v?'':v);
+  irfuRenderGames();
+}
+function irfuGameRowHTML(r,i){
+  const today=irfuToday(),rag=irfuRagHTML(r,i);
   const score=r.opta&&(r.opta.hs!=null||r.opta.as!=null)?`<span class="irg-score" title="Final score (Opta)">${r.opta.hs??''}–${r.opta.as??''}</span>`:'';
   if(r.opta){
     // Opta has this game → show the Opta version (actual date, Opta team names, final score)
@@ -2518,12 +2633,12 @@ function irfuGameRowHTML(r){
     const del=r.kind==='item'?`<button class="irp-del" title="Delete" onclick="irfuDeleteItem('${r.src}','${r.it.id}')">×</button>`:'';
     return`<div class="irg-row opta-only"><span class="irg-dlabel">${irfuFmtDate(r.opta.iso)}</span>
       <span class="irg-role ${irfuRoleCls(r.role)}" style="cursor:default">${irfuEsc(r.role)}</span>
-      <span class="irg-txt-ro">${irfuEsc(comp+r.opta.home+' vs '+r.opta.away)}</span>${score}<span class="irg-opta">OPTA</span>${del}</div>`;
+      <span class="irg-txt-ro">${irfuEsc(comp+r.opta.home+' vs '+r.opta.away)}</span>${score}<span class="irg-opta">OPTA</span>${rag}${del}</div>`;
   }
   if(r.kind==='matrix'){
     return`<div class="irg-row mx-row${r.date===today?' today':''}" title="From the AIL matrix — edit it in the matrix and re-upload"><span class="irg-dlabel">${irfuFmtDate(r.date)}</span>
       <span class="irg-role ${irfuRoleCls(r.role)}" style="cursor:default">${irfuEsc(r.role)}</span>
-      <span class="irg-txt-ro">${irfuEsc(r.text)}</span>${score}<span class="irg-mx">MATRIX</span></div>`;
+      <span class="irg-txt-ro">${irfuEsc(r.text)}</span>${score}<span class="irg-mx">MATRIX</span>${rag}</div>`;
   }
   const id=r.it.id,src=r.src;
   return`<div class="irg-row${r.date===today?' today':''}">
@@ -2531,7 +2646,7 @@ function irfuGameRowHTML(r){
     <select class="irg-role ${irfuRoleCls(r.role)}" onchange="irfuUpdateItem('${src}','${id}','role',this.value);this.className='irg-role '+irfuRoleCls(this.value)">
       ${IRFU_ROLES.map(x=>`<option${x===r.role?' selected':''}>${x}</option>`).join('')}</select>
     <input class="irp-txt" value="${irfuEsc(r.text)}" placeholder="e.g. URC: Leinster vs Munster — Aviva" oninput="irfuUpdateItem('${src}','${id}','text',this.value)">
-    ${score}<button class="irp-del" title="Delete" onclick="irfuDeleteItem('${src}','${id}')">×</button></div>`;
+    ${score}${rag}<button class="irp-del" title="Delete" onclick="irfuDeleteItem('${src}','${id}')">×</button></div>`;
 }
 function irfuRoleTally(rows){
   const c={Referee:0,AR:0,No4:0,No5:0,TMO:0,FPRO:0};
@@ -2544,16 +2659,17 @@ function irfuRenderGames(){
   const name=IRFU_PROFILE_NAME,el=document.getElementById('irp-games');if(!el)return;
   irfuRenderLoad();
   const g=irfuGames(name);
+  IRFU_PREV_ROWS=g.previous;
   el.innerHTML=`<div class="irp-card">
-      <div class="irp-card-hdr">📅 Upcoming Games <span class="irp-count">${g.upcoming.length} total</span><span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">Next first</span></div>
+      <div class="irp-card-hdr">📅 Upcoming Games <span class="irg-total">${g.upcoming.length}<small>total</small></span><span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">Next first</span></div>
       ${irfuRoleTally(g.upcoming)}
       <div class="irg-list">${g.upcoming.length?g.upcoming.map(irfuGameRowHTML).join(''):'<div class="irp-empty">No upcoming appointments</div>'}</div>
       <button class="irp-add" onclick="irfuAddGame('upcoming')">+ Add game</button>
     </div>
     <div class="irp-card">
-      <div class="irp-card-hdr">📋 Previous Games <span class="irp-count">${g.previous.length} total</span><span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">Latest first</span></div>
+      <div class="irp-card-hdr">📋 Previous Games <span class="irg-total">${g.previous.length}<small>total</small></span><span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">Latest first</span></div>
       ${irfuRoleTally(g.previous)}
-      <div class="irg-list">${g.previous.length?g.previous.map(irfuGameRowHTML).join(''):'<div class="irp-empty">No previous games</div>'}</div>
+      <div class="irg-list">${g.previous.length?g.previous.map((r,i)=>irfuGameRowHTML(r,i)).join(''):'<div class="irp-empty">No previous games</div>'}</div>
       <button class="irp-add" onclick="irfuAddGame('previous')">+ Add game</button>
     </div>`;
   irfuSizeGameLists();
@@ -2638,19 +2754,20 @@ function irfuDevDrop(e,toCol){
 // ---- Notes ----
 function irfuRenderNotes(){
   const name=IRFU_PROFILE_NAME,el=document.getElementById('irp-notes');if(!el)return;
-  const notes=[...irfuProf(name).notes].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const stamp=n=>n.created||(n.date?n.date+'T00:00:00':'');
+  const notes=[...irfuProf(name).notes].sort((a,b)=>stamp(b).localeCompare(stamp(a)));
   el.innerHTML=`<div class="irp-card-hdr">📝 Notes <span class="irp-count">${notes.length}</span></div>
     <button class="irp-add" style="margin-bottom:8px" onclick="irfuAddNote()">+ New note</button>
     ${notes.length?'':'<div class="irp-empty">No notes yet</div>'}
     ${notes.map(n=>`<div class="irp-note">
-      <div class="irp-note-top"><input type="date" class="irp-date" value="${irfuEsc(n.date||'')}" onchange="irfuUpdateItem('notes','${n.id}','date',this.value)">
-        <span style="flex:1"></span><button class="irp-del" onclick="irfuDeleteItem('notes','${n.id}')">×</button></div>
+      <div class="irp-note-top"><span class="irp-note-date">${n.created?new Date(n.created).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):n.date?irfuFmtDate(n.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'Undated'}</span>
+        ${n.by?`<span class="irp-note-by">${irfuEsc(n.by)}</span>`:''}<span style="flex:1"></span><button class="irp-del" onclick="if(confirm('Delete this note?'))irfuDeleteItem('notes','${n.id}')">×</button></div>
       <textarea rows="2" placeholder="Write a note…" oninput="irfuGrow(this);irfuUpdateItem('notes','${n.id}','text',this.value)">${irfuEsc(n.text||'')}</textarea>
     </div>`).join('')}`;
   el.querySelectorAll('textarea').forEach(irfuGrow);
 }
 function irfuAddNote(){
-  irfuProf(IRFU_PROFILE_NAME).notes.push({id:irfuItemId(),text:'',date:irfuToday()});
+  irfuProf(IRFU_PROFILE_NAME).notes.push({id:irfuItemId(),text:'',date:irfuToday(),created:new Date().toISOString(),by:SESSION?.name||''});
   irfuSave();irfuRenderNotes();
   setTimeout(()=>{const t=document.querySelector('#irp-notes textarea');if(t)t.focus();},30);
 }
@@ -2665,6 +2782,11 @@ function irfuToggleUnavail(iso){
   else{prof.unavail=[...prof.unavail,iso];prof.unavailOff=prof.unavailOff.filter(d=>d!==iso);}
   irfuSave();irfuRenderCalendar();irfuRenderLoad();irfuAfterChange();
 }
+function irfuCalRole(k){
+  IRFU_CAL_ROLES[k]=!IRFU_CAL_ROLES[k];
+  if(!Object.values(IRFU_CAL_ROLES).some(Boolean))IRFU_CAL_ROLES={ref:true,ar:true,tmo:true};
+  irfuRenderCalendar();
+}
 function irfuCalShift(n){
   const[y,m]=IRFU_CAL_MONTH.split('-').map(Number);const d=new Date(y,m-1+n,1);
   IRFU_CAL_MONTH=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;irfuRenderCalendar();
@@ -2672,14 +2794,23 @@ function irfuCalShift(n){
 function irfuRenderCalendar(){
   const name=IRFU_PROFILE_NAME,el=document.getElementById('irfu-cal');if(!el)return;
   const prof=irfuProf(name),L=irfuLoadInfo(name),today=irfuToday();
-  const byDay={};L.games.all.forEach(r=>{if(r.date)(byDay[r.date]=byDay[r.date]||[]).push(r);});
+  const show=r=>IRFU_CAL_ROLES[irfuRoleGroup(r.role)];
+  const byDay={};L.games.all.forEach(r=>{if(r.date&&show(r))(byDay[r.date]=byDay[r.date]||[]).push(r);});
   const unavMap=L.unav,unav=new Set(unavMap.keys());
-  const chip=r=>`<div class="irc-game ${irfuRoleCls(r.role)}" title="${irfuEsc(r.role+' — '+r.text)}">${r.role!=='Referee'?`<b>${r.role}</b> `:''}${irfuEsc(r.text.replace(/\s*[—–].*$/,''))}</div>`;
+  const ragOf=r=>irfuRoleGroup(r.role)==='ref'&&r.date<today?irfuRating(name,r):'';
+  const ragDot=r=>{const v=ragOf(r);return v?`<i class="irc-rag rag-${v}" title="${{g:'Green',a:'Amber',r:'Red'}[v]} performance"></i>`:'';};
+  const chip=r=>`<div class="irc-game ${irfuRoleCls(r.role)}" title="${irfuEsc(r.role+' — '+r.text)}">${ragDot(r)}${r.role!=='Referee'?`<b>${r.role}</b> `:''}${irfuEsc(r.text.replace(/\s*[—–].*$/,''))}</div>`;
+  const roleBtns=`<div class="irc-roles">${[['ref','Referee','#1a6b3e'],['ar','AR','#2f5fb3'],['tmo','TMO','#7a3fb0']].map(([k,l,c])=>
+    `<button class="irc-role${IRFU_CAL_ROLES[k]?' on':''}" style="--c:${c}" onclick="irfuCalRole('${k}')">${l}</button>`).join('')}</div>`;
+  // season performance summary (rated refereed games)
+  const rated=L.games.all.filter(r=>ragOf(r));
+  const ragSum=`<div class="irc-ragsum"><span><i class="irc-rag rag-g"></i><b>${rated.filter(r=>ragOf(r)==='g').length}</b></span><span><i class="irc-rag rag-a"></i><b>${rated.filter(r=>ragOf(r)==='a').length}</b></span><span><i class="irc-rag rag-r"></i><b>${rated.filter(r=>ragOf(r)==='r').length}</b></span>performance ratings</div>`;
   const legend=`<div class="irc-legend">
     <span><i style="background:#1a6b3e"></i>Referee</span><span><i style="background:#2f5fb3"></i>AR</span>
     <span><i style="background:#7a3fb0"></i>TMO</span><span><i style="background:#b0457a"></i>FPRO</span><span><i style="background:#6b7a70"></i>No.4 / No.5</span>
     <span><i style="background:#f0f7ff;border:1px solid #cfe0f5"></i>Free weekend</span>
-    <span><i style="background:repeating-linear-gradient(45deg,#fdecea 0 3px,#fff 3px 6px);border:1px solid #f3c5c0"></i>Unavailable</span></div>`;
+    <span><i style="background:repeating-linear-gradient(45deg,#fdecea 0 3px,#fff 3px 6px);border:1px solid #f3c5c0"></i>Unavailable</span>
+    <span><i class="irc-rag rag-g"></i><i class="irc-rag rag-a"></i><i class="irc-rag rag-r"></i>Performance (refereed games)</span></div>`;
   const viewBtns=`<button class="irc-btn${IRFU_CAL_VIEW==='month'?' on':''}" onclick="IRFU_CAL_VIEW='month';irfuRenderCalendar()">Month</button>
     <button class="irc-btn${IRFU_CAL_VIEW==='season'?' on':''}" onclick="IRFU_CAL_VIEW='season';irfuRenderCalendar()">Season weekends</button>`;
   if(IRFU_CAL_VIEW==='season'){
@@ -2691,19 +2822,19 @@ function irfuRenderCalendar(){
       while(true){
         const sat=irfuAddDays(wk,5);const satD=irfuParseISO(sat);
         if(satD.getMonth()!==m||satD.getFullYear()!==y){if(satD>new Date(y,m+1,0))break;wk=irfuAddDays(wk,7);continue;}
-        const gs=L.weeks.get(wk)||[];
+        const all=L.allWeeks.get(wk)||[],gs=all.filter(show);
         const un=[...Array(7)].some((_,i)=>unav.has(irfuAddDays(wk,i)));
         const past=irfuAddDays(wk,6)<today;
-        if(past){gs.length?worked++:free++;}
-        const col=gs.length?({'Referee':'#1a6b3e','TMO':'#7a3fb0','FPRO':'#b0457a','AR1':'#2f5fb3','AR2':'#2f5fb3'}[gs[0].role]||'#6b7a70'):un?'#e8a39c':'#dfe7e1';
+        if(past){all.length?worked++:free++;}
+        const col=gs.length?({ref:'#1a6b3e',ar:'#2f5fb3',tmo:'#7a3fb0'}[irfuRoleGroup(gs[0].role)]):un?'#e8a39c':'#dfe7e1';
         rows+=`<div class="irc-wk"${wk===irfuWeekKey(today)?' style="font-weight:700"':''}><span class="irc-wk-d">Sat ${satD.getDate()}</span><span class="irc-wk-s" style="background:${col}"></span>
-          <span class="irc-wk-t" title="${irfuEsc(gs.map(g=>g.role+': '+g.text).join(' | '))}">${gs.length?irfuEsc(gs.map(g=>(g.role!=='Referee'?g.role+' · ':'')+g.text.replace(/\s*[—–].*$/,'')).join(' | ')):un?`<span style="color:var(--red)">${[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='INJ')?'Injured':[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='REST')?'Rest':'Unavailable'}</span>`:'<span style="color:var(--txt-faint)">Free</span>'}</span></div>`;
+          <span class="irc-wk-t" title="${irfuEsc(gs.map(g=>g.role+': '+g.text).join(' | '))}">${gs.length?gs.map(g=>ragDot(g)+irfuEsc((g.role!=='Referee'?g.role+' · ':'')+g.text.replace(/\s*[—–].*$/,''))).join(' | '):all.length?'<span style="color:var(--txt-faint)">(hidden by filter)</span>':un?`<span style="color:var(--red)">${[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='INJ')?'Injured':[...Array(7)].some((_,i)=>unavMap.get(irfuAddDays(wk,i))==='REST')?'Rest':'Unavailable'}</span>`:'<span style="color:var(--txt-faint)">Free</span>'}</span></div>`;
         wk=irfuAddDays(wk,7);
       }
       html+=`<div class="irc-month"><h4>${md.toLocaleDateString('en-IE',{month:'long',year:'numeric'})}</h4>${rows}</div>`;
     }
-    el.innerHTML=`<div class="irc-bar"><h3>${sy}–${String(sy+1).slice(-2)} season</h3>${viewBtns}</div>
-      <div class="irc-sum"><div><b>${worked}</b>weeks with a game so far</div><div><b>${free}</b>weeks off so far</div><div><b>${L.peak}</b>consecutive weeks now</div></div>
+    el.innerHTML=`<div class="irc-bar"><h3>${sy}–${String(sy+1).slice(-2)} season</h3>${roleBtns}<span style="flex:1"></span>${viewBtns}</div>
+      <div class="irc-sum"><div><b>${worked}</b>weeks with a game so far</div><div><b>${free}</b>weeks off so far</div><div><b>${L.peak}</b>consecutive Ref/AR weeks now</div>${ragSum}</div>
       <div class="irc-season">${html}</div>${legend}`;
     return;
   }
@@ -2712,7 +2843,7 @@ function irfuRenderCalendar(){
   let d=irfuWeekKey(irfuISO(first));const end=irfuAddDays(irfuWeekKey(irfuISO(last)),6);
   let cells='',mGames=0,wkWorked=0,wkFree=0;
   while(d<=end){
-    const wkGames=L.weeks.get(irfuWeekKey(d))||[];
+    const wkGames=L.allWeeks.get(irfuWeekKey(d))||[];
     for(let i=0;i<7;i++){
       const iso=irfuAddDays(d,i),dd=irfuParseISO(iso),inM=dd.getMonth()===m-1,wkend=i>=4;
       const gs=byDay[iso]||[];if(inM)mGames+=gs.length;
@@ -2730,8 +2861,8 @@ function irfuRenderCalendar(){
       <h3>${first.toLocaleDateString('en-IE',{month:'long',year:'numeric'})}</h3>
       <button class="irc-btn" onclick="irfuCalShift(1)">›</button>
       <button class="irc-btn" onclick="IRFU_CAL_MONTH=irfuToday().slice(0,7);irfuRenderCalendar()">Today</button>
-      <span style="flex:1"></span>${viewBtns}</div>
-    <div class="irc-sum"><div><b>${mGames}</b>games this month</div><div><b>${wkWorked}</b>weekends with a game</div><div><b>${wkFree}</b>free weekends</div><div><b>${L.peak}</b>consecutive weeks now</div></div>
+      ${roleBtns}<span style="flex:1"></span>${viewBtns}</div>
+    <div class="irc-sum"><div><b>${mGames}</b>games shown this month</div><div><b>${wkWorked}</b>weekends with a game</div><div><b>${wkFree}</b>free weekends</div><div><b>${L.peak}</b>consecutive Ref/AR weeks now</div>${ragSum}</div>
     <div class="irc-grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="irc-dow">${x}</div>`).join('')}${cells}</div>
     ${legend}<div class="irc-hint">Click any day to mark the referee unavailable (holiday, work, injury). Games come from the AIL matrix, Upcoming / Previous Games and Opta.</div>`;
 }
@@ -2746,7 +2877,7 @@ const IRFU_COMP_RE=new RegExp('^('+[
   "Jun(?:ior)? Cup","WAIL","Bateman Cup (?:SF|Final)","Bateman Cup","Celtic Challenge","Club Int",
   "U\\d\\ds?(?: [A-Za-z']+){0,3}?(?= (?:- )?(?:Munster|Leinster|Ulster|Connacht)\\b)"
 ].join('|')+')\\s*[-:]?\\s*','i');
-const IRFU_ROLE_TOKENS=/\b(?:TMO|FPRO)(?:\s+(?:Hub|On Site|Op))?\b|\bNo\.?\s?[45]\b|\bAR\s?[12]\b|\bReferee\b|\bRef\b/gi;
+const IRFU_ROLE_TOKENS=/\b(?:TMO|FPRO)(?:\s+(?:Hub|On Site|Op))?\b|\bNo\.?\s?[45]\b|\bAR\s?[1-5]\b|\bReferee\b|\bRef\b/gi;
 
 function irfuMxNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');}
 // "31/1/2 Aug" → Saturday ISO, keeping months in order across the season
@@ -2771,6 +2902,9 @@ function irfuMxRole(s){
   if(/\bNo\.?\s?5\b/i.test(s))return'No.5';
   if(/\bAR\s?1\b/i.test(s))return'AR1';
   if(/\bAR\s?2\b/i.test(s))return'AR2';
+  if(/\bAR\s?3\b/i.test(s))return'AR3';
+  if(/\bAR\s?4\b/i.test(s))return'AR4';
+  if(/\bAR\s?5\b/i.test(s))return'AR5';
   return'Referee';
 }
 // Explicit day inside the cell (e.g. "(12/08)", "Wed 14/10/26", "(26th)", "Sat 7's") → ISO, if it sits in that weekend's week
