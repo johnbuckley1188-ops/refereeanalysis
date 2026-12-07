@@ -1739,16 +1739,10 @@ async function irfuLoad(){
     const boardSnap=await FIRESTORE.doc('irfu_data/shared_board').get();
     if(boardSnap.exists) IRFU_STATE=boardSnap.data().state||null;
   }catch(e){}
-  // Load per-user private profiles (and migrate old combined format)
-  try{
-    const userSnap=await FIRESTORE.doc(`irfu_data/${SESSION.uid}`).get();
-    if(userSnap.exists){
-      const d=userSnap.data();
-      IRFU_PROFILES=d.profiles||{};
-      // Migrate: if shared board not yet created, seed it from this user's old state
-      if(!IRFU_STATE&&d.state) IRFU_STATE=d.state;
-    }
-  }catch(e){}
+  // Old setups kept the board inside the user's own doc — seed the shared board from it if needed
+  if(!IRFU_STATE){try{const u=await FIRESTORE.doc(`irfu_data/${SESSION.uid}`).get();if(u.exists&&u.data().state)IRFU_STATE=u.data().state;}catch(e){}}
+  // Referee records are shared by everyone (see SHARED REFEREE RECORDS)
+  await irfuLoadSharedProfiles();
   // Fallback to localStorage
   if(!IRFU_STATE){
     try{const s=localStorage.getItem('irfu_v2');if(s)IRFU_STATE=JSON.parse(s);}catch(e){}
@@ -1770,9 +1764,6 @@ async function irfuLoad(){
   if(!Array.isArray(IRFU_STATE.pool)){
     const inCats=new Set(IRFU_CATS.flatMap(c=>IRFU_STATE[c.id]||[]));
     IRFU_STATE.pool=IRFU_ALL_NAMES.filter(n=>!inCats.has(n));
-  }
-  if(!IRFU_PROFILES){
-    try{const s=localStorage.getItem('irfu_profiles');if(s)IRFU_PROFILES=JSON.parse(s);}catch(e){}
   }
   if(!IRFU_PROFILES)IRFU_PROFILES={};
   if(!Array.isArray(IRFU_STATE.irfuBadge))IRFU_STATE.irfuBadge=[...(IRFU_STATE.hp||[]),...(IRFU_STATE.hpd||[])];
@@ -1826,21 +1817,177 @@ function irfuSetRating(name,r,v){
 
 function irfuSave(touch=true){
   // Stamp "last updated" on the referee whose page is open
-  if(touch&&IRFU_PROFILE_NAME&&IRFU_PROFILES&&IRFU_PROFILES[IRFU_PROFILE_NAME])
+  if(touch&&IRFU_PROFILE_NAME&&IRFU_PROFILES&&IRFU_PROFILES[IRFU_PROFILE_NAME]){
     IRFU_PROFILES[IRFU_PROFILE_NAME].updatedAt=new Date().toISOString();
+    IRFU_PROFILES[IRFU_PROFILE_NAME].updatedBy=SESSION?.name||'';
+  }
   clearTimeout(IRFU_SAVE_T);IRFU_SAVE_T=setTimeout(irfuFlush,600);
-  try{localStorage.setItem('irfu_v2',JSON.stringify(IRFU_STATE));localStorage.setItem('irfu_profiles',JSON.stringify(IRFU_PROFILES));}catch(e){}
+  try{localStorage.setItem('irfu_v2',JSON.stringify(IRFU_STATE));}catch(e){}
 }
 function irfuFlush(){
   clearTimeout(IRFU_SAVE_T);IRFU_SAVE_T=null;
   if(FIRESTORE&&SESSION&&IRFU_STATE){
     // Board is shared across all editors/admins
     FIRESTORE.doc('irfu_data/shared_board').set({state:IRFU_STATE,updatedAt:new Date().toISOString()}).catch(()=>{});
-    // Profiles are private per user
-    FIRESTORE.doc(`irfu_data/${SESSION.uid}`).set({profiles:IRFU_PROFILES,updatedAt:new Date().toISOString()}).catch(()=>toast('Could not save notes','err'));
+    // Referee records: shared, merge-safe
+    irfuFlushProfiles();
   }
 }
 window.addEventListener('beforeunload',()=>{if(IRFU_SAVE_T)irfuFlush();});
+
+// ===================== SHARED REFEREE RECORDS =====================
+// Every referee has one shared record in Firestore (irfu_profiles/<referee>), read and edited by everyone
+// with depth-chart access. Saves merge: only what YOU changed since you last synced is applied on top of
+// the latest saved copy (inside a transaction), so two people editing at once don't wipe each other out.
+// A live listener brings other people's changes onto your screen as they happen.
+let IRFU_PROF_BASE={},IRFU_PROF_UNSUB=null,IRFU_PROF_PENDING_RENDER=false;
+const irfuClone=o=>JSON.parse(JSON.stringify(o||{}));
+const irfuIsItemList=v=>Array.isArray(v)&&v.length>0&&v.every(x=>x&&typeof x==='object'&&'id' in x);
+// 3-way merge: apply the changes made from base→local onto remote
+function irfuMerge3(base,local,remote){
+  base=base||{};local=local||{};remote=remote||{};
+  const out=irfuClone(remote);
+  const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
+  keys.forEach(k=>{
+    const b=base[k],l=local[k],r=remote[k];
+    const lists=[b,l,r].filter(v=>v!==undefined);
+    if(lists.length&&lists.every(v=>Array.isArray(v))&&lists.some(irfuIsItemList)){
+      const B=new Map((b||[]).map(x=>[x.id,JSON.stringify(x)])),L=new Map((l||[]).map(x=>[x.id,x]));
+      // nothing changed remotely → keep local exactly (keeps your ordering, e.g. drag on the board)
+      if(JSON.stringify(b||[])===JSON.stringify(r||[])){out[k]=irfuClone(l||[]);return;}
+      let res=irfuClone(r||[]);
+      // deleted locally
+      (b||[]).forEach(x=>{if(!L.has(x.id))res=res.filter(y=>y.id!==x.id);});
+      // added or edited locally
+      (l||[]).forEach(x=>{
+        const was=B.get(x.id),now=JSON.stringify(x);
+        if(was===now)return;
+        const i=res.findIndex(y=>y.id===x.id);
+        if(i>=0)res[i]=irfuClone(x);else res.push(irfuClone(x));
+      });
+      out[k]=res;return;
+    }
+    // anything else (dates, flags, lists of days): local wins if you changed it, otherwise take the saved copy
+    if(JSON.stringify(b)!==JSON.stringify(l)){if(l===undefined)delete out[k];else out[k]=irfuClone(l);}
+  });
+  return out;
+}
+function irfuProfDocId(name){return irfuBioKey(name)||'x';}
+function irfuProfDirty(name){return JSON.stringify(IRFU_PROFILES[name]||{})!==JSON.stringify(IRFU_PROF_BASE[name]||{});}
+async function irfuPushProfile(name){
+  const ref=FIRESTORE.doc(`irfu_profiles/${irfuProfDocId(name)}`);
+  const sent=irfuClone(IRFU_PROFILES[name]),base=irfuClone(IRFU_PROF_BASE[name]);
+  let merged=null;
+  const doMerge=remote=>irfuMerge3(base,sent,remote||{});
+  if(FIRESTORE.runTransaction){
+    await FIRESTORE.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      merged=doMerge(snap.exists?(snap.data().profile||{}):{});
+      tx.set(ref,{name,profile:merged,savedAt:new Date().toISOString(),savedBy:SESSION?.name||''});
+    });
+  }else{
+    const snap=await ref.get();merged=doMerge(snap.exists?(snap.data().profile||{}):{});
+    await ref.set({name,profile:merged,savedAt:new Date().toISOString(),savedBy:SESSION?.name||''});
+  }
+  // keep anything typed while the save was in flight
+  IRFU_PROFILES[name]=irfuMerge3(sent,IRFU_PROFILES[name],merged);
+  IRFU_PROF_BASE[name]=merged;
+}
+let IRFU_PUSHING=false;
+async function irfuFlushProfiles(){
+  if(IRFU_PUSHING){clearTimeout(IRFU_SAVE_T);IRFU_SAVE_T=setTimeout(irfuFlush,400);return;}
+  IRFU_PUSHING=true;
+  try{
+    for(const name of Object.keys(IRFU_PROFILES||{})){
+      if(!irfuProfDirty(name))continue;
+      try{await irfuPushProfile(name);}
+      catch(e){toast('Could not save changes for '+name+' — check your connection / permissions','err');}
+    }
+  }finally{IRFU_PUSHING=false;}
+}
+async function irfuLoadSharedProfiles(){
+  IRFU_PROFILES={};IRFU_PROF_BASE={};
+  try{
+    const snap=await FIRESTORE.collection('irfu_profiles').get();
+    snap.forEach(d=>{const x=d.data()||{};if(x.name){IRFU_PROFILES[x.name]=irfuClone(x.profile);IRFU_PROF_BASE[x.name]=irfuClone(x.profile);}});
+  }catch(e){}
+  await irfuMigrateOldNotes();
+  irfuListenProfiles();
+}
+// One-off: bring everyone's old private notes (and anything shared via "Team Notes") into the shared records
+async function irfuMigrateOldNotes(){
+  const sources=[];
+  // everyone's old private copies live in irfu_data/<their user id> — read all of them (Dudley's, Frank's, yours…)
+  const names={};
+  try{const us=await FIRESTORE.collection('users').get();us.forEach(d=>{const x=d.data()||{};names[d.id]=x.name||x.displayName||x.email||'';});}catch(e){}
+  try{
+    const all=await FIRESTORE.collection('irfu_data').get();
+    all.forEach(d=>{const x=d.data()||{};
+      if(x.profiles&&typeof x.profiles==='object'&&!x.profilesMigrated)sources.push({profiles:x.profiles,mark:`irfu_data/${d.id}`,by:names[d.id]||''});});
+  }catch(e){
+    // fall back to just this user's own copy
+    try{const mine=await FIRESTORE.doc(`irfu_data/${SESSION.uid}`).get();
+      if(mine.exists&&!mine.data().profilesMigrated&&mine.data().profiles)sources.push({profiles:mine.data().profiles,mark:`irfu_data/${SESSION.uid}`,by:SESSION?.name||''});}catch(e2){}
+  }
+  try{
+    const sh=await FIRESTORE.collection('irfu_shared').get();
+    sh.forEach(d=>{const x=d.data()||{};if(!x.migrated&&x.profiles)sources.push({profiles:x.profiles,mark:`irfu_shared/${d.id}`,by:x.displayName});});
+  }catch(e){}
+  if(!sources.length)return;
+  const sameGame=(a,b)=>(a.date||'')===(b.date||'')&&String(a.text||'').trim().toLowerCase()===String(b.text||'').trim().toLowerCase();
+  sources.forEach(src=>Object.entries(src.profiles).forEach(([name,p])=>{
+    if(!p||typeof p!=='object')return;
+    const cur=IRFU_PROFILES[name]=IRFU_PROFILES[name]||{};
+    Object.entries(p).forEach(([k,v])=>{
+      if(Array.isArray(v)&&v.some(x=>x&&typeof x==='object'&&'id' in x)){
+        const list=cur[k]=Array.isArray(cur[k])?cur[k]:[];
+        v.forEach(it=>{
+          if(!it||!(it.text||'').trim())return;
+          if(list.some(x=>x.id===it.id||sameGame(x,it)))return;   // same item, or the same game imported by two people
+          list.push({...it,by:it.by||src.by||''});
+        });
+      }else if(Array.isArray(v)){cur[k]=[...new Set([...(Array.isArray(cur[k])?cur[k]:[]),...v])];}
+      else if(k==='updatedAt'){if(!cur.updatedAt||v>cur.updatedAt)cur.updatedAt=v;}
+      else if(cur[k]===undefined)cur[k]=v;
+    });
+  }));
+  await irfuFlushProfiles();
+  for(const src of sources){
+    try{await FIRESTORE.doc(src.mark).set(src.mark.startsWith('irfu_shared')?{migrated:true}:{profilesMigrated:true},{merge:true});}catch(e){}
+  }
+}
+function irfuListenProfiles(){
+  if(IRFU_PROF_UNSUB||!FIRESTORE.collection('irfu_profiles').onSnapshot)return;
+  IRFU_PROF_UNSUB=FIRESTORE.collection('irfu_profiles').onSnapshot(snap=>{
+    const changed=[];
+    (snap.docChanges?snap.docChanges():[]).forEach(ch=>{
+      if(ch.type==='removed')return;
+      const x=ch.doc.data()||{};if(!x.name)return;
+      const remote=x.profile||{};
+      if(JSON.stringify(remote)===JSON.stringify(IRFU_PROF_BASE[x.name]||{}))return;   // our own save echoing back
+      IRFU_PROFILES[x.name]=irfuMerge3(IRFU_PROF_BASE[x.name],IRFU_PROFILES[x.name],remote);
+      IRFU_PROF_BASE[x.name]=irfuClone(remote);
+      changed.push(x.name);
+    });
+    changed.forEach(n=>{try{irfuRefreshChipDot(n);}catch(e){}});
+    if(IRFU_PROFILE_NAME&&changed.includes(IRFU_PROFILE_NAME))irfuRefreshOpenProfile();
+  },()=>{});
+}
+// Redraw the open referee page with someone else's change — but never while you're typing in it
+function irfuRefreshOpenProfile(){
+  const ov=document.getElementById('irfu-overlay');if(!ov)return;
+  const a=document.activeElement;
+  if(a&&ov.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){IRFU_PROF_PENDING_RENDER=true;return;}
+  IRFU_PROF_PENDING_RENDER=false;
+  irfuRenderHeader();irfuRenderLoad();irfuRenderGames();irfuRenderDev();irfuRenderNotes();
+  if(IRFU_PAGE_TAB==='calendar')irfuRenderCalendar();
+}
+document.addEventListener('focusout',e=>{
+  if(!IRFU_PROF_PENDING_RENDER)return;
+  setTimeout(()=>{const ov=document.getElementById('irfu-overlay');const a=document.activeElement;
+    if(!ov||!(a&&ov.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))irfuRefreshOpenProfile();},50);
+});
+
 function irfuCleanPool(){
   // Remove from pool anyone already assigned to a category
   const inCat=new Set(IRFU_CATS.flatMap(c=>(IRFU_STATE[c.id]||[]).map(n=>n.toLowerCase().trim())));
@@ -2200,10 +2347,7 @@ async function irfuImportAppointments(appointments){
   }
   // Save all profiles to Firestore
   if(added>0){
-    irfuSave();
-    const db=firebase.firestore();
-    const docRef=db.collection('irfu_data').doc(user.uid);
-    await docRef.set({profiles:IRFU_PROFILES},{merge:true});
+    irfuSave(false);
     renderIRFU();
     alert(`✅ Imported ${added} appointment${added!==1?'s':''} into referee profiles.\nPast games → Previous Games \xb7 Future games → Upcoming Games${skipped?`\n(${skipped} already existed — skipped)`:''}`);
   }else{
@@ -2260,7 +2404,7 @@ function irfuAddItem(fieldKey){
   const name=IRFU_PROFILE_NAME;if(!name)return;
   if(!IRFU_PROFILES[name])IRFU_PROFILES[name]={};
   if(!Array.isArray(IRFU_PROFILES[name][fieldKey]))IRFU_PROFILES[name][fieldKey]=[];
-  IRFU_PROFILES[name][fieldKey].push({id:irfuItemId(),text:'',priority:'',date:fieldKey==='injuries'?irfuToday():'',done:false});
+  IRFU_PROFILES[name][fieldKey].push({id:irfuItemId(),text:'',priority:'',date:fieldKey==='injuries'?irfuToday():'',done:false,by:SESSION?.name||''});
   irfuSave();irfuReRenderField(fieldKey);
   setTimeout(()=>{
     const box=fieldKey==='injuries'?document.getElementById('irp-load'):null;
@@ -2530,7 +2674,6 @@ async function irfuOpenProfile(name){
       </div>
     </div>
     <div class="irp-body" data-tab="calendar" style="display:none"><div id="irfu-cal"></div></div>
-    <div class="irp-body" data-tab="team" style="display:none"><div class="irp-card"><div id="irfu-team-pane"><div class="irp-empty">Loading team notes…</div></div></div></div>
   </div>`;
   ov.onclick=()=>irfuCloseProfile();
   document.body.appendChild(ov);
@@ -2552,19 +2695,18 @@ function irfuCloseProfile(){
   IRFU_PROFILE_NAME=null;
 }
 function irfuSwitchPageTab(tab){
+  if(tab==='team')tab='overview';
   IRFU_PAGE_TAB=tab;
   document.querySelectorAll('.irp-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   document.querySelectorAll('.irp-body').forEach(d=>{d.style.display=d.dataset.tab===tab?'':'none';});
   if(tab==='overview')irfuSizeGameLists();
   if(tab==='calendar')irfuRenderCalendar();
-  if(tab==='team')irfuRenderTeamNotesPane(IRFU_PROFILE_NAME);
 }
 async function irfuRenderHeader(){
   const name=IRFU_PROFILE_NAME,el=document.getElementById('irp-hdr');if(!el)return;
   const cat=IRFU_CATS.find(c=>(IRFU_STATE[c.id]||[]).includes(name));
   const L=irfuLoadInfo(name),F=irfuFresh(name);
-  let isShared=false;
-  try{if(FIRESTORE&&SESSION){const d=await FIRESTORE.doc(`irfu_shared/${SESSION.uid}`).get();isShared=d.exists&&!!(d.data()?.profiles?.[name]);}}catch(e){}
+  const prof=(IRFU_PROFILES||{})[name]||{};
   const loadTxt=L.injured?'Injury flagged':L.level==='green'?`Load OK · ${L.peak} wk run`:`${L.level==='red'?'High':'Elevated'} load · ${L.peak} wks in a row`;
   el.innerHTML=`<div class="irp-hdr-top">
       <div class="irp-hdr-name">${irfuEsc(name)}</div>${irfuHasBadge(name)?irfuBadgeHTML():''}
@@ -2574,15 +2716,13 @@ async function irfuRenderHeader(){
         <span class="irp-pill">${F.label}</span>
       </div>
       ${irfuCanEdit()?`<button class="irp-badge-btn${irfuHasBadge(name)?' on':''}" onclick="irfuToggleBadge('${irfuJsArg(name)}')" title="Show the IRFU logo beside this name on the depth chart">${irfuHasBadge(name)?'✓ IRFU logo':'+ IRFU logo'}</button>`:''}
-      <div class="irp-share">${isShared?'✓ Shared with team':'Private notes'}
-        <button class="${isShared?'unshare':''}" onclick="${isShared?`irfuUnshareProfile('${irfuJsArg(name)}')`:`irfuShareProfile('${irfuJsArg(name)}')`}">${isShared?'Unshare':'Share'}</button></div>
+      <div class="irp-share" title="Everything on this page is shared — anyone with depth-chart access sees changes as they're made">👥 Shared${prof.updatedBy?` · last edit ${irfuEsc(prof.updatedBy)}`:''}</div>
       <button class="irp-fs" onclick="irfuFullscreen(document.getElementById('irfu-overlay'))" title="Full screen (Esc to exit)">⛶</button>
       <button class="irp-close" onclick="irfuCloseProfile()">✕</button>
     </div>
     <div class="irp-tabs">
       <button class="irp-tab" data-tab="overview" onclick="irfuSwitchPageTab('overview')">Overview</button>
       <button class="irp-tab" data-tab="calendar" onclick="irfuSwitchPageTab('calendar')">📅 Calendar</button>
-      <button class="irp-tab" data-tab="team" onclick="irfuSwitchPageTab('team')">Team Notes</button>
     </div>`;
   document.querySelectorAll('.irp-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===IRFU_PAGE_TAB));
 }
@@ -2777,7 +2917,7 @@ function irfuSizeGameLists(){
 }
 function irfuAddGame(src){
   const prof=irfuProf(IRFU_PROFILE_NAME);
-  prof[src].push({id:irfuItemId(),text:'',role:'Referee',date:src==='upcoming'?'':'',done:false,priority:''});
+  prof[src].push({id:irfuItemId(),text:'',role:'Referee',date:'',done:false,priority:'',by:SESSION?.name||''});
   irfuSave();irfuRenderGames();
   setTimeout(()=>{const rows=document.querySelectorAll('#irp-games .irp-txt');const empty=[...rows].find(i=>!i.value);if(empty){empty.scrollIntoView({block:'nearest'});empty.focus();}},60);
 }
@@ -2794,7 +2934,7 @@ function irfuRenderDev(){
         <span class="irp-devgrip" draggable="true" ondragstart="irfuDevDragStart(event,'${c.key}','${it.id}')" ondragend="irfuDevDragEnd(event)" title="Drag">⠿</span>
         <div style="flex:1;min-width:0">
           <textarea class="irp-devtxt" rows="1" placeholder="Type here…" oninput="irfuGrow(this);irfuUpdateItem('${c.key}','${it.id}','text',this.value)">${irfuEsc(it.text||'')}</textarea>
-          ${it.movedAt?`<div class="irp-devmeta">moved ${irfuAgoText(irfuDaysAgo(it.movedAt))}</div>`:''}
+          ${it.movedAt||it.by?`<div class="irp-devmeta">${[it.by?irfuEsc(it.by):'',it.movedAt?'moved '+irfuAgoText(irfuDaysAgo(it.movedAt)):''].filter(Boolean).join(' · ')}</div>`:''}
         </div>
         <div class="irp-devbtns">
           ${ci>0?`<button title="Move to ${IRFU_DEV_COLS[ci-1].label}" onclick="irfuMoveDev('${c.key}','${IRFU_DEV_COLS[ci-1].key}','${it.id}')">‹</button>`:''}
@@ -2807,7 +2947,7 @@ function irfuRenderDev(){
 }
 function irfuGrow(t){t.style.height='auto';t.style.height=t.scrollHeight+'px';}
 function irfuAddDev(col){
-  irfuProf(IRFU_PROFILE_NAME)[col].push({id:irfuItemId(),text:'',created:new Date().toISOString()});
+  irfuProf(IRFU_PROFILE_NAME)[col].push({id:irfuItemId(),text:'',created:new Date().toISOString(),by:SESSION?.name||''});
   irfuSave();irfuRenderDev();
   setTimeout(()=>{const t=document.querySelectorAll(`#irp-dev [data-col="${col}"] .irp-devtxt`);if(t.length)t[t.length-1].focus();},30);
 }
